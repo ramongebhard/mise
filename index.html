@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mise">
+<meta name="theme-color" content="#FFFFFF">
+<title>Mise — Unser Kochbuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#FFFFFF;--ink:#1B1A17;--ink-soft:#6A665C;--hair:#EAE6DC;--accent:#B5552F;--soft:#F4F1EA;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:"Hanken Grotesk",-apple-system,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;}
+  .display{font-family:"Fraunces",Georgia,serif;}
+  #app{position:fixed;inset:0;max-width:520px;margin:0 auto;background:var(--paper);overflow:hidden;}
+  #screen{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 12px) 22px calc(env(safe-area-inset-bottom) + 36px);}
+
+  .seg{position:sticky;top:0;z-index:6;background:var(--paper);padding:6px 0 14px;}
+  .brandbar{display:flex;align-items:baseline;gap:10px;margin-bottom:13px;}
+  .wordmark{font-family:"Fraunces",serif;font-weight:600;font-size:23px;letter-spacing:-.015em;color:var(--ink);}
+  .wordmark .dot{color:var(--accent);}
+  .brandsub{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;}
+  .segwrap{display:flex;background:var(--soft);border-radius:13px;padding:3px;}
+  .segwrap button{flex:1;border:none;background:none;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink-soft);padding:9px;border-radius:10px;cursor:pointer;}
+  .segwrap button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06);}
+
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px;}
+  h1.title{font-family:"Fraunces",serif;font-weight:500;font-size:36px;line-height:1;letter-spacing:-.01em;}
+  .sub{color:var(--ink-soft);font-size:14px;margin-top:10px;line-height:1.5;}
+
+  .wlist{margin-top:22px;display:flex;flex-direction:column;gap:13px;}
+  .wtile{display:flex;gap:15px;align-items:center;cursor:pointer;border:1px solid var(--hair);border-radius:20px;padding:14px;animation:rise .4s both;}
+  @keyframes rise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+  .wtile:active{transform:scale(.985);}
+  .wart{width:62px;height:62px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;}
+  .wtile h3{font-family:"Fraunces",serif;font-weight:500;font-size:19px;letter-spacing:-.01em;}
+  .wtile p{font-size:12.5px;color:var(--ink-soft);margin-top:3px;}
+
+  .topnav{display:flex;align-items:center;margin-bottom:14px;}
+  .chev{width:34px;height:34px;border-radius:50%;border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:var(--ink);background:#fff;}
+  .shop{margin-top:20px;border:1px solid var(--hair);border-radius:20px;padding:16px 18px;background:#fff;}
+  .shop .label,.dayblock .label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px;}
+  .shop .note{font-size:12px;color:var(--ink-soft);margin-bottom:12px;}
+  .sli{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:15px;cursor:pointer;}
+  .sli:last-child{border-bottom:none;}
+  .sli .box{width:20px;height:20px;border-radius:6px;border:1.5px solid #CFC8B8;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;}
+  .sli .nm{flex:1;}
+  .sli .qty{color:var(--ink-soft);font-size:13px;}
+  .sli.done .nm,.sli.done .qty{text-decoration:line-through;color:var(--ink-soft);opacity:.5;}
+  .sli.done .box{background:var(--accent);border-color:var(--accent);}
+  .sbadge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;white-space:nowrap;}
+  .sbadge.bio{background:#E7EFE2;color:#3E6B4E;}
+  .sbadge.ok{background:var(--soft);color:var(--ink-soft);}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-soft);margin-bottom:12px;line-height:1.5;}
+  .legend b{font-weight:600;}
+  .guide-card{border:1px solid var(--hair);border-radius:18px;padding:14px 16px;margin-top:12px;background:#fff;}
+  .guide-card h3{font-family:"Fraunces",serif;font-size:18px;margin:0 0 4px;font-weight:600;}
+  .guide-card .gnote{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin:4px 0 8px;}
+  .grow{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:5px 0;line-height:1.45;}
+  .grow .ic{flex:none;font-size:12px;margin-top:3px;font-weight:700;}
+  .gbuy .ic{color:#3E6B4E;}
+  .gavoid .ic{color:var(--accent);}
+  .gstore-tag{display:inline-block;background:var(--soft);color:var(--ink-soft);font-size:11px;padding:1px 8px;border-radius:999px;margin-left:7px;white-space:nowrap;}
+  .warnbox{border:1px solid #E7C6B8;background:#FBF1EC;border-radius:18px;padding:14px 16px;margin-top:16px;}
+  .warnbox h3{font-family:"Fraunces",serif;font-size:17px;margin:0 0 8px;color:var(--accent);font-weight:600;}
+  .shopcat{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin:14px 0 2px;padding-top:9px;border-top:1px solid var(--hair);}
+  .shop .shopcat:first-of-type{border-top:none;padding-top:0;margin-top:4px;}
+  .nmwrap{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:7px;}
+  .nmwrap .nm{flex:0 0 auto;}
+  .recwrap{flex-basis:100%;margin-top:3px;}
+  .rec{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:#EAF3E5;color:#2F6B45;font-weight:600;line-height:1.5;}
+  .rec.yellow{background:#FBEFD0;color:#8A6A1C;}
+  .sbadge.pick{background:#DCEBD2;color:#3E6B4E;}
+  .sbadge.yellow{background:#FBEECF;color:#8A6A1C;white-space:normal;max-width:62%;}
+  .gcat .ic{color:#C79A2E;}
+  .gsrc{font-size:10px;color:#B6AFA4;margin-left:7px;white-space:nowrap;}
+  .pers{display:flex;align-items:center;gap:10px;margin:2px 0 12px;}
+  .perslab{font-size:12px;color:var(--ink-soft);}
+  .perswrap{display:inline-flex;background:var(--soft);border-radius:11px;padding:3px;gap:2px;}
+  .perswrap button{border:none;background:none;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-soft);width:40px;padding:7px 0;border-radius:9px;cursor:pointer;}
+  .perswrap button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06);}
+
+  .dayblock{margin-top:24px;}
+  .dayname{font-family:"Fraunces",serif;font-size:20px;font-weight:500;margin-bottom:8px;letter-spacing:-.01em;}
+  .drow{display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--hair);cursor:pointer;}
+  .drow:active{opacity:.6;}
+  .ds{width:54px;height:54px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;overflow:hidden;}
+  .drow .info{flex:1;min-width:0;}
+  .mtype{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;}
+  .drow h4{font-size:15px;font-weight:600;line-height:1.25;margin:2px 0 5px;}
+  .tagrow{display:flex;gap:6px;flex-wrap:wrap;}
+  .tag{font-size:11px;color:var(--ink-soft);border:1px solid var(--hair);border-radius:999px;padding:2px 9px;}
+  .tag.time{color:var(--accent);border-color:#EADBCF;}
+
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip-b{white-space:nowrap;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+  .chip-b.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .origin{font-size:11px;color:var(--ink-soft);}
+
+  .grid{margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;}
+  .card{cursor:pointer;display:flex;flex-direction:column;animation:rise .45s both;}
+  .thumb{width:100%;aspect-ratio:1/1;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:50px;position:relative;overflow:hidden;}
+  .thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 30% 20%,rgba(255,255,255,.4),transparent 60%);}
+  .has-img::after{display:none !important;}
+  .ph-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .card:active .thumb{transform:scale(.96);}
+  .card h3{font-family:"Fraunces",serif;font-weight:500;font-size:16px;line-height:1.2;margin:11px 2px 4px;}
+  .card .meta{font-size:12px;color:var(--ink-soft);margin-left:2px;}
+
+  #overlay{position:absolute;inset:0;background:var(--paper);transform:translateX(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;z-index:30;}
+  #overlay.open{transform:none;}
+  .obar{position:absolute;top:0;left:0;right:0;z-index:10;padding:calc(env(safe-area-inset-top) + 14px) 20px 14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;}
+  .back{pointer-events:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;color:var(--ink);}
+  .dots{pointer-events:none;display:flex;gap:7px;align-items:center;}
+  .pdot{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.18;transition:all .25s;}
+  .pdot.on{opacity:1;width:18px;border-radius:3px;background:var(--accent);}
+  .pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .pager::-webkit-scrollbar{display:none;}
+  .page{min-width:100%;scroll-snap-align:center;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 76px) 26px 40px;}
+  .cover-art{width:100%;aspect-ratio:4/3.4;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:92px;position:relative;overflow:hidden;margin-bottom:26px;}
+  .cover-art::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 28% 18%,rgba(255,255,255,.45),transparent 62%);}
+  .cover h2{font-family:"Fraunces",serif;font-weight:500;font-size:31px;line-height:1.05;letter-spacing:-.015em;margin-bottom:15px;}
+  .pills{display:flex;gap:9px;margin-bottom:22px;flex-wrap:wrap;}
+  .pill{font-size:13px;color:var(--ink-soft);background:#fff;border:1px solid var(--hair);padding:8px 13px;border-radius:999px;}
+  .pill b{color:var(--ink);font-weight:600;}
+  .lede{font-size:16px;line-height:1.6;color:var(--ink);max-width:36ch;}
+  .hint{margin-top:26px;font-size:13px;color:var(--ink-soft);opacity:.8;}
+  .olabel{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:18px;}
+  .ing{list-style:none;}
+  .ing li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:16px;line-height:1.4;align-items:baseline;}
+  .ing li:last-child{border-bottom:none;}
+  .ing .q{font-family:"Fraunces",serif;font-weight:500;color:var(--accent);white-space:nowrap;min-width:86px;font-size:15px;}
+  .steps{list-style:none;counter-reset:s;}
+  .steps li{position:relative;padding:0 0 26px 46px;counter-increment:s;}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-family:"Fraunces",serif;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  .steps li::after{content:"";position:absolute;left:14.5px;top:30px;bottom:6px;width:1.5px;background:var(--hair);}
+  .steps li:last-child{padding-bottom:6px;}
+  .steps li:last-child::after{display:none;}
+  .steps li p{font-size:16px;line-height:1.55;}
+  .tip{margin-top:8px;background:#fff;border:1px solid var(--hair);border-radius:18px;padding:18px 20px;}
+  .tip .th{font-family:"Fraunces",serif;font-style:italic;font-size:16px;margin-bottom:8px;color:var(--accent);}
+  .tip p{font-size:14.5px;line-height:1.55;}
+  .keep{margin-top:16px;font-size:13px;color:var(--ink-soft);}
+  .keep b{color:var(--ink);font-weight:600;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screen"></div>
+  <div id="overlay">
+    <div class="obar"><div class="back" id="oback">←</div><div class="dots" id="odots"></div><div style="width:38px"></div></div>
+    <div class="pager" id="opager"></div>
+  </div>
+</div>
+<script>
+const D=(name,emoji,time,tags,lede,ing,steps)=>({name,emoji,time,tags,lede,ing,steps});
+
+const SAUCES=[
+ {name:"Erdnuss-Limetten-Sauce",emoji:"🥜",tint:"#EADBC7",fg:"#7A5230",photo:1,time:"10 Min",portions:"2–3 Port.",tags:["Sauce"],
+  lede:"Thai-inspiriert und cremig. Lebt von der Balance süß–sauer–salzig–scharf.",
+  ing:[["3 EL","Erdnussmus"],["2 TL","Limettensaft"],["2 TL","Sojasauce"],["1 TL","Fischsauce"],["2 TL","Ahornsirup"],["1 TL","Ingwer gerieben"],["1 TL","Knoblauch gerieben"],["n. B.","Chili"],["2–4 EL","warmes Wasser"]],
+  steps:["3 EL Erdnussmus, 2 TL Sojasauce, 1 TL Fischsauce und 2 TL Ahornsirup glatt verrühren.","1 TL Ingwer, 1 TL Knoblauch und Chili unterrühren.","Mit 2 TL Limettensaft abschmecken, dann 2–4 EL warmes Wasser bis cremig."],
+  tip:"Säure und Süße zuletzt feinjustieren.",keep:"5–7 Tage"},
+ {name:"Tahin-Miso-Sauce",emoji:"🥣",tint:"#E8E1C8",fg:"#6E6A39",photo:2,time:"5 Min",portions:"2 Port.",tags:["Sauce"],
+  lede:"Cremig mit viel Umami-Tiefe.",
+  ing:[["2 EL","Tahin"],["2 EL","helles Miso"],["2 TL","Reisessig"],["1 TL","Sesamöl"],["1 TL","Ahornsirup"],["1 TL","Knoblauch"],["3–4 EL","Wasser"]],
+  steps:["2 EL Tahin und 2 EL Miso glatt verrühren.","2 TL Reisessig, 1 TL Sesamöl, 1 TL Ahornsirup, 1 TL Knoblauch zugeben.","3–4 EL Wasser einrühren, bis die Sauce fließt."],
+  tip:"Miso bringt Tiefe, Tahin die Cremigkeit.",keep:"7–10 Tage"},
+ {name:"Nuoc Cham",emoji:"🍋",tint:"#E2EBE0",fg:"#3E6B4E",photo:3,time:"10 Min",portions:"3–4 Port.",tags:["Sauce"],
+  lede:"Vietnamesisch, frisch und fast schwerelos.",
+  ing:[["2 EL","Limettensaft"],["2 EL","Fischsauce"],["4 EL","Wasser"],["2 TL","Zucker"],["1 TL","Knoblauch fein"],["½–1 TL","Chili"]],
+  steps:["2 TL Zucker in 2 EL Limettensaft und 4 EL Wasser auflösen.","2 EL Fischsauce zugeben.","1 TL Knoblauch und ½–1 TL Chili unterrühren."],
+  tip:"Ohne Karotte sehr lange haltbar.",keep:"bis 2 Wochen"},
+ {name:"Ingwer-Frühlingszwiebel-Öl",emoji:"🧅",tint:"#ECE5CD",fg:"#8A6D1F",photo:4,time:"10 Min",portions:"2–3 Port.",tags:["Sauce"],
+  lede:"Chinesisch, schlicht, enorm aromatisch.",
+  ing:[["2 EL","Ingwer fein"],["3 EL","Frühlingszwiebel"],["½ TL","Salz"],["3 EL","neutrales Öl"]],
+  steps:["2 EL Ingwer und 3 EL Frühlingszwiebel mit ½ TL Salz in eine hitzefeste Schale.","3 EL Öl stark erhitzen, bis es leicht raucht.","Heißes Öl übergießen – es soll zischen."],
+  tip:"Am besten frisch.",keep:"4–5 Tage gekühlt"},
+ {name:"Koriander-Limetten-Sauce",emoji:"🌿",tint:"#DAE7D4",fg:"#3C6B3A",photo:5,time:"10 Min",portions:"2–3 Port.",tags:["Sauce"],
+  lede:"Knallgrün und kräuterintensiv.",
+  ing:[["1 Bund","Koriander"],["2 TL","Limettensaft"],["1 TL","Knoblauch"],["1 TL","Ingwer"],["2 TL","Sojasauce"],["3 EL","Öl"],["1 TL","Zucker"]],
+  steps:["Alle Zutaten in einen Mixer geben.","Fein pürieren, bei Bedarf 1–2 EL Wasser.","Abschmecken."],
+  tip:"Frisch verwenden – die Farbe lässt sonst nach.",keep:"2–3 Tage"},
+ {name:"Soja-Sesam-Dip",emoji:"🥢",tint:"#E5DDD4",fg:"#5A4636",photo:6,time:"5 Min",portions:"2–3 Port.",tags:["Sauce"],
+  lede:"Japanisch/koreanisch angehaucht. Schnell, tief, vielseitig.",
+  ing:[["3 EL","Sojasauce"],["2 TL","Reisessig"],["1 TL","Sesamöl"],["2 TL","ger. Sesam"],["1 TL","Knoblauch"],["½ TL","Gochugaru"]],
+  steps:["2 TL Sesam im Mörser leicht andrücken.","Alle Zutaten verrühren."],
+  tip:"Frisch angedrückter Sesam macht den Unterschied.",keep:"1–2 Wochen"},
+ {name:"Sesamsauce (Goma)",emoji:"⚪",tint:"#ECE3D1",fg:"#7A6234",photo:7,time:"10 Min",portions:"2–3 Port.",tags:["Sauce"],
+  lede:"Cremiges japanisches Goma-Dressing mit feiner Senfschärfe.",
+  ing:[["3 EL","Tahin"],["2 TL","Sojasauce"],["2 TL","Reisessig"],["2 TL","Zucker"],["1 TL","Sesamöl"],["1 EL","Rapsöl"],["½ TL","Senf"],["3–4 EL","Wasser"]],
+  steps:["3 EL Tahin, 2 TL Sojasauce, 2 TL Reisessig, 2 TL Zucker, ½ TL Senf verrühren.","1 TL Sesamöl und 1 EL Rapsöl einarbeiten.","3–4 EL Wasser bis cremig, mit Salz abschmecken."],
+  tip:"Der Senf bindet das Öl und gibt die feine Schärfe.",keep:"ca. 1 Woche"},
+ {name:"Zitronengras-Kokos-Dip",emoji:"🥥",tint:"#E5EDE2",fg:"#4E7350",photo:8,time:"15 Min",portions:"3–4 Port.",tags:["Sauce"],
+  lede:"Balinesisch, hell und cremig – zu Frühlingsrollen.",
+  ing:[["1 Stängel","Zitronengras"],["2 EL","Macadamia/Cashew"],["100 ml","Kokosmilch"],["1 TL","Knoblauch"],["1 TL","Ingwer"],["1 TL","Limettensaft"],["1 TL","Fischsauce"],["1 TL","Palmzucker"]],
+  steps:["2 EL Nüsse 10 Min einweichen. Vom Zitronengras nur das helle Drittel fein hacken.","Mit 100 ml Kokosmilch und den übrigen Zutaten glatt pürieren.","Kurz erwärmen und durch ein Sieb streichen."],
+  tip:"Das Sieb ist der Trick: volles Aroma ohne Fasern.",keep:"3–4 Tage"}
+];
+
+const TOFU=[
+ {name:"Satay-Sweet-Chili-Tofu",emoji:"🍢",tint:"#EAD3C0",fg:"#8A4520",time:"35 Min",portions:"2 Port.",tags:["Tofu"],
+  lede:"Dein Signature-Tofu: außen frittiert-knusprig, in einer tiefen, süß-würzigen Glasur aus Sweet-Chili, Fischsauce & Erdnuss.",
+  ing:[["300 g","fester Tofu (über Nacht gepresst)"],["3 EL","Sweet-Chili-Soße"],["1–2 EL","Fischsauce"],["2 EL","Tamari/Sojasauce"],["1 EL","Reisessig"],["1 EL","Sesamöl"],["1 EL","Erdnussmus"],["1–2 TL","Süßungsmittel"],["½–1 TL","Chilipulver"],["1 Stück","Ingwer (daumengroß)"],["1","kleine Zwiebel"],["2","Knoblauchzehen"],["4 EL","Maisstärke (zum Wälzen)"],["reichlich","neutrales Öl zum Frittieren"],["2 EL","Erdnüsse & Frühlingszwiebel (Topping)"]],
+  steps:["Gepressten Tofu in ~2,5 cm Würfel schneiden.","Ingwer, Zwiebel, Knoblauch mit Sweet-Chili, Fischsauce, Tamari, Reisessig, Sesamöl, Erdnussmus, Süßungsmittel und Chilipulver glatt mixen. Bei Fischsauce/Tamari mit je 1 EL starten, abschmecken, ggf. nachlegen.","Die Hälfte der Soße über den Tofu, 30 Min marinieren. Die andere Hälfte als Glasur aufheben.","Tofu abtropfen, überschüssige Soße abstreifen, rundum in Maisstärke wälzen.","Öl auf 175–180 °C erhitzen, Tofu portionsweise 3–4 Min goldbraun & knusprig frittieren, abtropfen.","Aufgehobene Soße 2–3 Min einkochen, bis sie glänzt. Heißen Tofu 20–30 Sek darin schwenken – oder als Dip dazu. Mit Erdnüssen & Frühlingszwiebel bestreuen."],
+  tip:"Den dicken, süßen Mix nie direkt mitfrittieren – Zucker & Erdnuss verbrennen. Dünn marinieren, Stärke, frittieren, dann glasieren. Erdnussmus → Mandelmus oder Tahin geht auch.",keep:"2–3 Tage; Tofu im Airfryer/Ofen wieder aufknuspern"},
+ {name:"5-Minuten-Soja-Chili-Tofu",emoji:"🥢",tint:"#E5DDD0",fg:"#5A4636",time:"15 Min",portions:"2 Port.",tags:["Tofu","Schnell"],
+  lede:"Der Schnellste: kein Marinieren, nur kochen. Das 5-Min-Kochen zieht die Würze von allein ein.",
+  ing:[["300 g","fester Tofu, in 1,5 cm Scheiben"],["—","Salzwasser (1 EL Salz/Liter)"],["2–3 EL","helle Sojasauce"],["2–3 EL","Chili-Crisp"],["2","Frühlingszwiebeln"],["n. B.","Koriander & Sesam"]],
+  steps:["Großen Topf Salzwasser aufkochen (1 EL Salz pro Liter).","Tofuscheiben 5 Min sprudelnd kochen, mit Schaumlöffel raus, kurz abtropfen.","Warm anrichten, mit Sojasauce beträufeln (zieht sofort ein), Chili-Crisp drüber.","Mit Frühlingszwiebel, Koriander und Sesam bestreuen. Sofort essen."],
+  tip:"Das 5-Min-Kochen „öffnet“ den Tofu – Saucen ziehen in Sekunden ein statt in Stunden.",keep:"pur 4–5 Tage; mit Sauce ~3 Tage"},
+ {name:"Salz-&-Pfeffer-Tofu",emoji:"🧂",tint:"#ECE3D1",fg:"#7A6234",time:"30 Min",portions:"2 Port.",tags:["Tofu"],
+  lede:"Knusper-Klassiker: ultraknusprige Stärkehülle, dann mit Zwiebel, Knoblauch & Chili geschwenkt.",
+  ing:[["300 g","fester Tofu, gewürfelt"],["5 EL","Mais-/Kartoffelstärke"],["½ TL","Salz"],["½ TL","weißer Pfeffer"],["½ TL","Fünf-Gewürze-Pulver"],["2 EL","neutrales Öl"],["1","kleine Zwiebel, fein"],["2","Knoblauchzehen"],["2","Vogelaugenchili"],["2","Frühlingszwiebeln"]],
+  steps:["Tofu pressen (optional 5 Min Salzwasser), trockentupfen.","Stärke, Salz, weißer Pfeffer und Fünf-Gewürze mischen, Tofu darin wenden, mit Öl besprühen.","Airfryer 190 °C 18–22 Min (nach 10 Min schütteln) – oder in der Pfanne knusprig braten.","Im Wok Öl heiß, Zwiebel/Knoblauch/Chili 30 Sek anbraten. Tofu rein, kurz schwenken, mit Frühlingszwiebel finishen.","Sofort servieren – frisch ist er am knusprigsten."],
+  tip:"Statt Fünf-Gewürze geht auch etwas Hühnerbrühe-Pulver für mehr Umami.",keep:"frisch am besten; 2 Tage, im Airfryer aufknuspern"},
+ {name:"Zitronengras-Tofu",emoji:"🌱",tint:"#DEE7D6",fg:"#4E7350",time:"25 Min",portions:"2 Port.",tags:["Tofu"],
+  lede:"Vietnamesisch, mariniert & gebraten – außen knusprig, innen aromatisch. Für Bowls, Bánh Mì oder Reisnudeln.",
+  ing:[["300 g","fester Tofu, in Scheiben"],["1 EL","Zitronengras, fein"],["2","Knoblauchzehen"],["1 EL","Fischsauce"],["1 EL","Sojasauce"],["1 TL","Zucker"],["½ TL","weißer Pfeffer"],["2 EL","Maisstärke (optional)"],["2 EL","Öl zum Braten"]],
+  steps:["Tofu pressen, in Scheiben/Stücke schneiden.","Zitronengras, Knoblauch, Fischsauce, Sojasauce, Zucker und Pfeffer verrühren, Tofu 15 Min marinieren.","Optional dünn in Stärke wenden.","In Öl 3–4 Min pro Seite goldbraun braten.","Dazu Reisnudeln/Reis, Gurke, eingelegte Karotte, Koriander, Erdnüsse, Limette – und Nước Chấm."],
+  tip:"Nước Chấm: 4 EL Limettensaft · 4 EL Wasser · 3 EL Fischsauce · 2 EL Zucker · 1 Chili · 1 Knoblauchzehe.",keep:"2–3 Tage"},
+ {name:"Gochujang-Glasur-Tofu",emoji:"🌶️",tint:"#EBD0C2",fg:"#9A3B22",time:"40 Min",portions:"2 Port.",tags:["Tofu"],
+  lede:"Koreanisch: scharf-süße Gochujang-Glasur, die beim Garen karamellisiert. Knusprig und klebrig zugleich.",
+  ing:[["300 g","fester Tofu, gewürfelt"],["3 EL","Gochujang"],["2 EL","Ahornsirup"],["1 EL","Reisessig"],["1 EL","Sojasauce"],["2","Knoblauchzehen"],["1 TL","Sesamöl"],["4 EL","Maisstärke (zum Wälzen)"],["reichlich","Öl zum Frittieren/Braten"],["n. B.","Sesam & Frühlingszwiebel"]],
+  steps:["Tofu pressen (+ optional 5 Min Salzwasser), würfeln, trockentupfen.","Gochujang, Ahornsirup, Reisessig, Sojasauce, Knoblauch und Sesamöl zur Glasur verrühren.","Tofu in Stärke wälzen und knusprig frittieren oder braten.","Glasur in der Pfanne kurz erwärmen, knusprigen Tofu darin schwenken.","Mit Sesam und Frühlingszwiebel bestreuen, sofort servieren."],
+  tip:"Eine von neun Marinaden-Varianten – gleiche Technik, andere Glasur: Teriyaki, Char Siu, Satay, Thai Sweet Chili …",keep:"2–3 Tage"},
+ {name:"Teriyaki-Tofu",emoji:"🍶",tint:"#E7DFCB",fg:"#6E5A2E",time:"40 Min",portions:"2 Port.",tags:["Tofu"],
+  lede:"Japanisch: glänzende Teriyaki-Glasur, süß-salzig. Klassiker, der immer geht.",
+  ing:[["300 g","fester Tofu, gewürfelt"],["4 EL","helle Sojasauce"],["1 TL","dunkle Sojasauce"],["3 EL","Mirin"],["2 EL","Zucker"],["1 EL","Sake oder Weißwein"],["1 TL","Ingwer"],["4 EL","Maisstärke (zum Wälzen)"],["reichlich","Öl zum Frittieren/Braten"],["n. B.","Sesam"]],
+  steps:["Tofu pressen, würfeln, trockentupfen.","Helle + dunkle Sojasauce, Mirin, Zucker, Sake und Ingwer verrühren.","Tofu in Stärke wälzen und knusprig frittieren/braten.","Sauce in der Pfanne 2–3 Min sirupartig einkochen, Tofu darin glasieren.","Mit Sesam bestreuen."],
+  tip:"Mirin nicht da? 3 EL Reiswein + 1 TL extra Zucker.",keep:"2–3 Tage"}
+];
+
+const WEEKS=[
+ {theme:"Mediterran & frisch",emoji:"🍅",tint:"#E9D5C4",fg:"#8A4B33",
+  shop:[["Tomaten","~1,5 kg"],["Eier","10 Stück"],["Burrata/Mozzarella","3 Stück"],["Feta","2 Päckchen"],["Hüttenkäse","1 Becher"],["Skyr","500 g"],["Avocado","2"],["Gurke","2"],["Paprika","4"],["Basilikum & Salbei","je 1 Bund"],["Zitrone","3"],["Berglinsen","2 Dosen"],["Tomatenmark","1 Tube"],["Buchweizenmehl","1 Packung"],["Beeren & Nüsse","1 Schale / 1 Pkg"],["Haferflocken","1 Packung"],["Kichererbsen","3 Dosen"],["Spaghetti","1 Packung"],["Couscous","1 Packung"],["kleine Kartoffeln","500 g"],["Lachs","2 Filets"],["Vollkornbrot","1 Laib"]],
+  days:[
+   {d:"Montag",m:[
+     D("Hüttenkäse-Bowl mit Tomate & Gurke","🥣","5 Min",["Schnell","Eiweiß","Mediterran"],"Cremiger Hüttenkäse als Eiweiß-Anker mit frischem Gemüse.",
+      [["200 g","Hüttenkäse"],["1","Tomate"],["½","Gurke"],["1 EL","Olivenöl"],["1 TL","Za'atar"]],
+      ["200 g Hüttenkäse in eine Schale geben.","1 Tomate und ½ Gurke würfeln, daraufgeben.","Mit 1 EL Olivenöl, 1 TL Za'atar und Salz abschmecken."]),
+     D("Cremige Berglinsen mit Burrata","🫘","25 Min",["Vegetarisch","Eiweiß","Mediterran"],"Linsen für Eiweiß und Kohlenhydrate, Burrata für Cremigkeit, dazu Brot und Rucola.",
+      [["200 g","Berglinsen gekocht"],["1","Zwiebel"],["2","Knoblauchzehen"],["2 EL","Tomatenmark"],["3 EL","Sahne"],["1 TL","Kreuzkümmel"],["1","Burrata"],["1 Bund","Koriander"],["1 Hand","Rucola"],["—","Vollkornbrot"]],
+      ["1 Zwiebel und 2 Knoblauchzehen fein hacken, in 1 EL Öl glasig braten.","2 EL Tomatenmark zugeben und 1 Min mitrösten.","200 g Berglinsen, 100 ml Wasser, 3 EL Sahne und 1 TL Kreuzkümmel einrühren, 5 Min köcheln, salzen.","Mit 1 Burrata und Koriander toppen, dazu Rucola und Vollkornbrot."]),
+   ]},
+   {d:"Dienstag",m:[
+     D("Rührei mit Feta & Frühlingszwiebel","🍳","8 Min",["Schnell","Eiweiß"],"Schnelles Eiweiß-Frühstück, würzig durch Feta.",
+      [["3","Eier"],["50 g","Feta"],["1","Frühlingszwiebel"],["1 TL","Butter"]],
+      ["3 Eier verquirlen und in 1 TL Butter bei milder Hitze sanft stocken lassen.","50 g Feta zerbröseln und 1 Frühlingszwiebel unterheben."]),
+     D("Carbonara mit roten Tomaten & Zwiebeln","🍝","20 Min",["Mediterran"],"Deine Version – cremig, mit Tomaten und Zwiebeln, dazu ein grüner Salat.",
+      [["200 g","Spaghetti"],["80 g","Guanciale (optional)"],["2","Eigelb"],["1","Ei"],["50 g","Parmesan"],["1","Zwiebel"],["2","Tomaten"],["n. B.","Pfeffer"]],
+      ["200 g Spaghetti al dente kochen, etwas Nudelwasser aufheben.","80 g Guanciale (oder 1 EL Öl) mit 1 fein gehackten Zwiebel auslassen, 2 gewürfelte Tomaten kurz mitbraten.","2 Eigelb, 1 Ei und 50 g Parmesan mit viel Pfeffer verquirlen.","Heiße Nudeln vom Herd ziehen, Ei-Mix und 2–3 EL Nudelwasser cremig rühren, Tomaten-Zwiebel unterheben."]),
+   ]},
+   {d:"Mittwoch",m:[
+     D("Buchweizen-Galette mit Tomate, Mozzarella & Salbei","🫓","15 Min",["Vegetarisch","Mediterran"],"Knusprige Galette, mediterran gefüllt – Ei und Käse als Eiweiß.",
+      [["50 g","Buchweizenmehl"],["1","Ei"],["100 ml","Wasser"],["1","Tomate"],["½","Mozzarella"],["einige","Salbeiblätter"]],
+      ["50 g Buchweizenmehl, 1 Ei, 100 ml Wasser und Salz glatt verrühren, dünn ausbacken.","1 Tomate, ½ Mozzarella und Salbei daraufgeben, schmelzen lassen, klappen."]),
+     D("Ofen-Paprika & Kichererbsen mit Feta & Couscous","🌶️","30 Min",["Vegetarisch","Eiweiß","Mediterran"],"Geröstet, mit Feta und Couscous zum vollwertigen Teller.",
+      [["2","Paprika"],["1 Dose","Kichererbsen"],["2 EL","Olivenöl"],["1 TL","Kreuzkümmel"],["1 TL","Paprikapulver"],["150 g","Couscous"],["½","Zitrone"],["100 g","Feta"]],
+      ["2 Paprika in Streifen und 1 abgespülte Dose Kichererbsen mit 2 EL Öl, 1 TL Kreuzkümmel und 1 TL Paprikapulver mischen.","Bei 200 °C 25 Min rösten.","150 g Couscous mit kochendem Wasser quellen lassen.","Gemüse über Couscous, mit ½ Zitrone und 100 g Feta servieren."]),
+   ]},
+   {d:"Donnerstag",m:[
+     D("Skyr mit Beeren, Nüssen & Haferflocken","🫐","5 Min",["Schnell","Eiweiß"],"Proteinreich, ohne Brot.",
+      [["250 g","Skyr"],["1 Hand","Beeren"],["1 EL","Nüsse"],["2 EL","Haferflocken"],["1 TL","Honig"]],
+      ["250 g Skyr in eine Schale geben.","Mit 1 Handvoll Beeren, 1 EL Nüssen, 2 EL Haferflocken und 1 TL Honig toppen."]),
+     D("Shakshuka mit Feta & Brot","🥚","20 Min",["Vegetarisch","Eiweiß","Mediterran"],"Eier in würziger Tomaten-Paprika-Sauce, Brot als Kohlenhydrat.",
+      [["1","Zwiebel"],["1","Paprika"],["2","Knoblauchzehen"],["1 Dose","Tomaten"],["1 TL","Kreuzkümmel"],["1 TL","Paprikapulver"],["4","Eier"],["80 g","Feta"],["—","Vollkornbrot"]],
+      ["1 Zwiebel und 1 Paprika in Öl 5 Min anbraten, 2 Knoblauchzehen und je 1 TL Kreuzkümmel & Paprikapulver zugeben.","1 Dose Tomaten zugeben und 10 Min einkochen, salzen.","4 Mulden formen, je 1 Ei hineingeben, mit Deckel 5–6 Min stocken.","Mit 80 g Feta und Vollkornbrot servieren."]),
+   ]},
+   {d:"Freitag",m:[
+     D("Griech. Joghurt mit Gurke & Kichererbsen","🥒","5 Min",["Schnell","Eiweiß"],"Leicht und cremig, mit pflanzlichem Protein.",
+      [["250 g","griech. Joghurt"],["½","Gurke"],["½ Dose","Kichererbsen"],["1 EL","Olivenöl"]],
+      ["250 g Joghurt in eine Schale geben.","½ Gurke würfeln, mit ½ Dose Kichererbsen und 1 EL Olivenöl unterheben, salzen."]),
+     D("Ofenlachs mit Zitrone, Linsen & Röstkartoffeln","🐟","30 Min",["Fisch","Eiweiß","Mediterran"],"Eiweiß, Kohlenhydrate, Gemüse und gutes Fett auf einem Teller.",
+      [["2","Lachsfilets"],["400 g","kleine Kartoffeln"],["½","Zitrone"],["2 EL","Olivenöl"],["200 g","Linsen gekocht"],["1 TL","Senf"],["1","Brokkoli"]],
+      ["400 g kleine Kartoffeln halbieren, mit 1 EL Öl und Salz bei 200 °C 25 Min rösten.","Nach 12 Min 2 Lachsfilets mit ½ Zitrone und Öl dazulegen, 13–15 Min mitbacken.","200 g Linsen mit 1 TL Senf, 1 EL Öl und etwas Zitrone warm anmachen.","Mit gedämpftem Brokkoli servieren."]),
+   ]}
+  ]},
+
+ {theme:"Ostasiatisch",emoji:"🥢",tint:"#DDE8DD",fg:"#3E6B4E",
+  shop:[["Reis","1 kg"],["Tofu","3 Blöcke"],["Eier","10 Stück"],["Edamame (TK)","1 Beutel"],["Frühlingszwiebel","1 Bund"],["Brokkoli/Pak Choi","2"],["Spinat","200 g"],["Gurke","1"],["Limetten","3"],["Koriander","1 Bund"],["Karotten","3"],["Udon","2 Packungen"],["Kokosmilch","2 Dosen"],["Thunfisch","1 Dose"],["Miso","1 Becher"],["Sesam","1 Packung"],["rote/gelbe Currypaste","je 1 Glas"],["Gochujang","1 Glas"],["Lachs","2 Filets"]],
+  days:[
+   {d:"Montag",m:[
+     D("Edamame mit weichem Ei & Reis","🫛","10 Min",["Schnell","Eiweiß","Asiatisch","Bowl"],"Schnelle Protein-Bowl mit Soja-Sesam.",
+      [["100 g","Edamame"],["1","Ei"],["1 Portion","Reis"],["2 EL","Soja-Sesam-Dip"]],
+      ["1 Ei 6–7 Min kochen (wachsweich), 100 g Edamame kurz garen.","Auf 1 Portion Reis anrichten, mit 2 EL Soja-Sesam-Dip beträufeln."]),
+     D("Crispy-Tofu-Bowl mit Goma-Sauce","🍱","20 Min",["Vegetarisch","Asiatisch","Bowl"],"Knuspriger Tofu, Reis und Gemüse – einmal die Technik, dann saucen.",
+      [["1 Block","Tofu (gepresst)"],["2 EL","Maisstärke"],["3 EL","Öl"],["150 g","Reis (roh)"],["200 g","Gemüse"],["3 EL","Goma-Sauce"]],
+      ["1 Block gepressten Tofu in Stücke reißen, mit 2 EL Maisstärke und ½ TL Salz wenden.","In 3 EL heißem Öl rundum goldbraun braten.","150 g Reis garen, 200 g Gemüse dämpfen oder braten.","Alles in die Schale, mit 3 EL Goma-Sauce – Sauce erst zum Schluss."]),
+   ]},
+   {d:"Dienstag",m:[
+     D("Reis-Bowl mit Spinat & Ei","🥬","10 Min",["Schnell","Asiatisch","Bowl"],"Rest-Reis aufgewertet mit Spiegelei und Nuoc Cham.",
+      [["1 Portion","Reis"],["1 Hand","Spinat"],["1","Ei"],["2 EL","Nuoc Cham"]],
+      ["1 Handvoll Spinat kurz zusammenfallen lassen, 1 Spiegelei braten.","Auf 1 Portion Reis anrichten, 2 EL Nuoc Cham darüber."]),
+     D("Koreanisches Udon mit knusprigem Tofu","🍜","25 Min",["Vegetarisch","Asiatisch"],"Gochujang-Sauce gibt Schärfe, Umami und leichte Süße.",
+      [["1 Block","Tofu"],["2 EL","Maisstärke"],["250 g","Udon"],["1,5 EL","Gochujang"],["1 EL","Sojasauce"],["1 TL","Sesamöl"],["1 TL","Zucker"],["200 g","Gemüse"],["1","Frühlingszwiebel"]],
+      ["1 Block Tofu in 2 EL Stärke wenden und knusprig braten.","Sauce aus 1,5 EL Gochujang, 1 EL Sojasauce, 1 TL Sesamöl, 1 TL Zucker und 3 EL Wasser rühren.","250 g Udon kochen, 200 g Gemüse im Wok anbraten.","Udon, Sauce und Tofu vermengen, mit Frühlingszwiebel und Sesam."]),
+   ]},
+   {d:"Mittwoch",m:[
+     D("Reisbällchen mit Thunfisch & Sesam","🍙","10 Min",["Schnell","Fisch","Asiatisch"],"Schnelle Onigiri-Art als Mittagssnack.",
+      [["1 Portion","Reis"],["1 Dose","Thunfisch"],["1 TL","Sojasauce"],["1 TL","Sesam"]],
+      ["1 Dose Thunfisch mit 1 TL Sojasauce mischen.","Mit 1 Portion warmem Reis zu Bällchen formen, in 1 TL Sesam wälzen."]),
+     D("Rotes Thai-Curry mit Tofu & Reis","🍛","25 Min",["Vegetarisch","Asiatisch"],"Cremig und scharf, in 25 Minuten fertig, mit Reis.",
+      [["2 EL","rote Currypaste"],["1 Dose","Kokosmilch"],["1 Block","Tofu"],["250 g","Gemüse"],["1 TL","Sojasauce"],["1 TL","Zucker"],["½","Limette"],["150 g","Reis (roh)"]],
+      ["2 EL Currypaste in 1 EL Öl 1 Min anbraten.","1 Dose Kokosmilch zugeben, aufkochen.","Gewürfelten Tofu und 250 g Gemüse 10 Min köcheln.","Mit 1 TL Sojasauce, 1 TL Zucker und ½ Limette abschmecken, zu 150 g Reis."]),
+   ]},
+   {d:"Donnerstag",m:[
+     D("Misosuppe mit Tofu & Reis","🍲","10 Min",["Schnell","Asiatisch"],"Wärmend und leicht, mit Reis sättigend.",
+      [["500 ml","Wasser"],["2 EL","Miso"],["100 g","Tofu"],["1","Frühlingszwiebel"],["1 Portion","Reis"]],
+      ["500 ml Wasser erhitzen (nicht kochen), 2 EL Miso darin auflösen.","100 g Tofuwürfel und 1 Frühlingszwiebel zugeben, 1 Portion Reis dazu reichen."]),
+     D("Gebratener Reis mit Ei & Edamame","🍚","15 Min",["Schnell","Asiatisch","Bowl"],"Reste-Reis-Klassiker, schnell und sättigend.",
+      [["300 g","kalter Reis"],["2","Eier"],["100 g","Edamame"],["200 g","Gemüse"],["2 EL","Sojasauce"],["1 TL","Sesamöl"]],
+      ["2 Eier in 1 EL heißem Öl rühren, herausnehmen.","200 g Gemüse und 100 g Edamame 3 Min braten.","300 g kalten Reis zugeben, bei hoher Hitze mit 2 EL Sojasauce und 1 TL Sesamöl pfannenrühren.","Ei und Frühlingszwiebel unterheben."]),
+   ]},
+   {d:"Freitag",m:[
+     D("Gurken-Limetten-Salat mit Erdnüssen","🥒","12 Min",["Schnell","Asiatisch"],"Frisch und knackig, Som-Tam-Style.",
+      [["1","Gurke"],["1","Limette"],["1 TL","Sojasauce"],["1 TL","Zucker"],["2 EL","Erdnüsse"],["1 Bund","Koriander"]],
+      ["1 Gurke in Scheiben mit Saft 1 Limette, 1 TL Sojasauce und 1 TL Zucker marinieren.","Mit 2 EL Erdnüssen und Koriander toppen."]),
+     D("Teriyaki-Lachs mit Reis & Brokkoli","🐟","25 Min",["Fisch","Asiatisch"],"Glasiert und glänzend, mit Reis und Brokkoli.",
+      [["2","Lachsfilets"],["3 EL","Sojasauce"],["2 EL","Honig"],["1 TL","Ingwer"],["150 g","Reis (roh)"],["1","Brokkoli"]],
+      ["3 EL Sojasauce, 2 EL Honig, 1 TL Ingwer und 2 EL Wasser einkochen, bis sirupartig.","2 Lachsfilets darin glasieren und braten (je 3 Min pro Seite).","150 g Reis garen, 1 Brokkoli dämpfen.","Lachs auf Reis, restliche Sauce darüber, mit Sesam."]),
+   ]}
+  ]},
+
+ {theme:"Persisch & orientalisch",emoji:"🫓",tint:"#EBE0C6",fg:"#8A6A22",
+  shop:[["Basmatireis","1 kg"],["Eier","10 Stück"],["Kichererbsen","3 Dosen"],["Joghurt","1 kg"],["Skyr","250 g"],["Gurke","2"],["Tomaten","500 g"],["Petersilie & Minze","je 1 Bund"],["Koriander","1 Bund"],["Zitrone","3"],["Aubergine","1"],["Tahin","1 Glas"],["Paprika & Pilze","1 / 250 g"],["Frühlingszwiebel","1 Bund"],["Käse gerieben","1 Packung"],["Granatapfel & Walnuss","1 / 1 Pkg"],["Berglinsen","1 Packung"],["Röstzwiebeln","1 Packung"],["Hähnchen","400 g"],["Safran","1 Briefchen"],["Fladenbrot","4 Stück"]],
+  days:[
+   {d:"Montag",m:[
+     D("Mast-o-Khiar mit Kichererbsen","🥛","8 Min",["Schnell","Eiweiß","Persisch"],"Persischer Joghurt-Gurken-Dip, mit Kichererbsen sättigend.",
+      [["250 g","Joghurt"],["½","Gurke"],["1 TL","getr. Minze"],["½ Dose","Kichererbsen"]],
+      ["½ Gurke fein würfeln, mit 250 g Joghurt und 1 TL Minze verrühren.","½ Dose Kichererbsen unterheben."]),
+     D("Adas Polo (Linsen-Reis) mit Joghurt","🍚","30 Min",["Vegetarisch","Persisch"],"Basmati mit Linsen und Röstzwiebeln, dazu Joghurt für Eiweiß.",
+      [["1 Tasse","Basmatireis"],["½ Tasse","Berglinsen"],["2 EL","Röstzwiebeln"],["½ TL","Zimt"],["½ TL","Kreuzkümmel"],["200 g","Joghurt"]],
+      ["1 Tasse Basmati und ½ Tasse Linsen getrennt garen.","Vermischen, ½ TL Zimt und ½ TL Kreuzkümmel unterrühren.","Mit 2 EL Röstzwiebeln toppen, 200 g Joghurt dazu."]),
+   ]},
+   {d:"Dienstag",m:[
+     D("Persisches Tomaten-Ei (Omlet)","🍅","10 Min",["Schnell","Eiweiß","Persisch"],"Tomaten-Rührei mit Kurkuma.",
+      [["2","Tomaten"],["1","Zwiebel"],["½ TL","Kurkuma"],["3","Eier"]],
+      ["1 Zwiebel und 2 Tomaten in Öl anbraten, ½ TL Kurkuma zugeben.","3 Eier verquirlen, einrühren und stocken lassen."]),
+     D("Hummus mit Ofen-Aubergine & Fladenbrot","🍆","30 Min",["Vegetarisch","Eiweiß","Persisch"],"Selbstgemachter Hummus mit gerösteter Aubergine als Mezze-Teller.",
+      [["1 Dose","Kichererbsen"],["2 EL","Tahin"],["1","Knoblauchzehe"],["½","Zitrone"],["3 EL","Olivenöl"],["1","Aubergine"],["1 TL","Kreuzkümmel"],["2","Fladenbrote"]],
+      ["1 Aubergine würfeln, mit 1 EL Öl und 1 TL Kreuzkümmel bei 200 °C 25 Min rösten.","1 Dose Kichererbsen, 2 EL Tahin, 1 Knoblauchzehe, ½ Zitrone, 2 EL Öl und 3 EL Eiswasser glatt pürieren.","Hummus auf den Teller, Aubergine darauf.","Mit Fladenbrot und einem Tomaten-Gurken-Salat servieren."]),
+   ]},
+   {d:"Mittwoch",m:[
+     D("Buchweizen-Galette mit Paprika & Pilzen","🫓","15 Min",["Vegetarisch"],"Herzhaft gefüllt, mit Käse überbacken.",
+      [["50 g","Buchweizenmehl"],["1","Ei"],["100 ml","Wasser"],["½","Paprika"],["3","Pilze"],["1","Frühlingszwiebel"],["1 Hand","Käse"]],
+      ["50 g Buchweizenmehl, 1 Ei, 100 ml Wasser und Salz dünn ausbacken.","½ Paprika, 3 Pilze und 1 Frühlingszwiebel fein gehackt auf die feuchte Seite geben.","Mit 1 Handvoll Käse bestäuben, schmelzen lassen, klappen."]),
+     D("Jujeh Kabab mit Reis & Gurkensalat","🍗","30 Min",["Fleisch","Eiweiß","Persisch"],"Safran-Joghurt-Hähnchenspieße – einmal die Woche Fleisch, mit Reis.",
+      [["400 g","Hähnchen"],["3 EL","Joghurt"],["1 Prise","Safran"],["½","Zitrone"],["1","Knoblauchzehe"],["150 g","Reis (roh)"],["1","Gurke"]],
+      ["1 Prise Safran in 2 EL warmem Wasser ziehen lassen.","400 g Hähnchen mit 3 EL Joghurt, Safran, ½ Zitrone und 1 Knoblauchzehe mind. 30 Min marinieren.","Auf Spieße stecken, scharf braten/grillen (je 3–4 Min pro Seite).","Mit 150 g Reis und Gurkensalat servieren."]),
+   ]},
+   {d:"Donnerstag",m:[
+     D("Kichererbsen-Thunfisch-Salat","🐟","8 Min",["Schnell","Eiweiß","Fisch"],"Schneller Proteinsalat mit Zitrone.",
+      [["1 Dose","Kichererbsen"],["1 Dose","Thunfisch"],["½","Zitrone"],["¼","Zwiebel"],["1 Bund","Petersilie"],["1 EL","Olivenöl"]],
+      ["1 Dose Kichererbsen und 1 Dose Thunfisch mischen.","Mit ½ Zitrone, ¼ Zwiebel, Petersilie und 1 EL Olivenöl abschmecken."]),
+     D("Shakshuka mit Feta & Kreuzkümmel","🥚","20 Min",["Vegetarisch","Eiweiß","Persisch"],"Orientalische Variante mit extra Kreuzkümmel und Feta, dazu Fladenbrot.",
+      [["1","Zwiebel"],["2","Knoblauchzehen"],["1 TL","Kreuzkümmel"],["1 Dose","Tomaten"],["4","Eier"],["80 g","Feta"],["2","Fladenbrote"]],
+      ["1 Zwiebel und 2 Knoblauchzehen in Öl anbraten, 1 TL Kreuzkümmel zugeben.","1 Dose Tomaten 10 Min einkochen.","4 Eier in Mulden 5–6 Min stocken lassen.","80 g Feta darüber, mit Fladenbrot."]),
+   ]},
+   {d:"Freitag",m:[
+     D("Skyr mit Walnuss & Granatapfel","🥄","5 Min",["Schnell","Eiweiß"],"Cremig, knackig, leicht festlich.",
+      [["250 g","Skyr"],["1 EL","Walnuss"],["2 EL","Granatapfel"],["1 TL","Honig"]],
+      ["250 g Skyr in eine Schale geben.","Mit 1 EL Walnuss, 2 EL Granatapfel und 1 TL Honig toppen."]),
+     D("Ofen-Falafel mit Tahini & Salat","🧆","30 Min",["Vegetarisch","Eiweiß","Persisch"],"Knusprig aus dem Ofen statt frittiert, mit Fladenbrot.",
+      [["1 Dose","Kichererbsen"],["1","Knoblauchzehe"],["1 Bund","Petersilie"],["1 TL","Kreuzkümmel"],["1 EL","Mehl"],["2 EL","Tahin"],["½","Zitrone"],["2","Fladenbrote"]],
+      ["1 Dose Kichererbsen, 1 Knoblauchzehe, 1 Bund Petersilie, 1 TL Kreuzkümmel und 1 EL Mehl grob pürieren.","Bällchen formen, mit Öl bei 200 °C 25 Min backen.","2 EL Tahin mit ½ Zitrone und 2–3 EL Wasser zur Sauce rühren.","Mit Salat und Fladenbrot servieren."]),
+   ]}
+  ]},
+
+ {theme:"Indisch & südostasiatisch",emoji:"🍛",tint:"#E8D3C0",fg:"#8A4520",
+  shop:[["Reis","1 kg"],["Kartoffeln","2 kg (Sack)"],["Tofu","2 Blöcke"],["Eier","10 Stück"],["rote Linsen","500 g"],["Blumenkohl","1"],["Spinat","200 g"],["Koriander","1 Bund"],["Limetten","2"],["Gurke","2"],["Kokosmilch","2 Dosen"],["Joghurt","500 g"],["Cashew","100 g"],["Mango","1"],["Erdnussmus","Vorrat"],["Garam Masala / Kurkuma / Kreuzkümmel","Vorrat"],["Lachs","2 Filets"],["Erdnüsse","1 Packung"],["Kichererbsen","1 Dose"]],
+  days:[
+   {d:"Montag",m:[
+     D("Joghurt mit Kreuzkümmel, Gurke & Kichererbsen","🥛","8 Min",["Schnell","Eiweiß","Indisch"],"Raita-Art mit geröstetem Kreuzkümmel.",
+      [["250 g","Joghurt"],["½ TL","Kreuzkümmel"],["½","Gurke"],["½ Dose","Kichererbsen"]],
+      ["½ TL Kreuzkümmel kurz trocken rösten.","Mit 250 g Joghurt, ½ geriebener Gurke und ½ Dose Kichererbsen verrühren."]),
+     D("Aloo Gobi mit Reis","🥔","35 Min",["Vegetarisch","Indisch"],"Blumenkohl und Kartoffeln in goldener Gewürzpracht, mit Reis.",
+      [["400 g","Kartoffeln"],["1","Blumenkohl"],["1","Zwiebel"],["3","Knoblauchzehen"],["2 cm","Ingwer"],["2","Tomaten"],["2 TL","Garam Masala"],["1 TL","Kurkuma"],["1 TL","Kreuzkümmel"],["3 EL","Öl"],["150 g","Reis (roh)"]],
+      ["1 Zwiebel in 3 EL Öl goldbraun braten, 3 Knoblauchzehen und 2 cm Ingwer 2 Min mitbraten.","2 Tomaten, 2 TL Garam Masala, 1 TL Kurkuma und 1 TL Kreuzkümmel 5 Min schmoren.","400 g Kartoffeln und 1 Blumenkohl (Röschen) mit 100 ml Wasser zugeben, Deckel, 15–20 Min garen.","Mit Koriander und 150 g Reis servieren."]),
+   ]},
+   {d:"Dienstag",m:[
+     D("Ei-Bhurji mit Frühlingszwiebel","🍳","10 Min",["Schnell","Eiweiß","Indisch"],"Indisches Rührei, würzig und schnell.",
+      [["3","Eier"],["1","Zwiebel"],["1","Tomate"],["½ TL","Kurkuma"],["1 Prise","Chili"],["1 Bund","Koriander"]],
+      ["1 Zwiebel und 1 Tomate anbraten, ½ TL Kurkuma und 1 Prise Chili zugeben.","3 Eier einrühren, stocken lassen, mit Koriander."]),
+     D("Dal mit Reis & Koriander","🍲","25 Min",["Vegetarisch","Eiweiß","Indisch"],"Cremige rote Linsen – Soulfood mit Tarka, dazu Reis.",
+      [["200 g","rote Linsen"],["1 TL","Kurkuma"],["1","Zwiebel"],["2","Knoblauchzehen"],["2 cm","Ingwer"],["1 TL","Kreuzkümmel"],["2 EL","Öl"],["150 g","Reis (roh)"]],
+      ["200 g rote Linsen mit 1 TL Kurkuma und 600 ml Wasser 15 Min weich kochen.","1 Zwiebel, 2 Knoblauchzehen, 2 cm Ingwer und 1 TL Kreuzkümmel in 2 EL Öl anbraten (Tarka).","Tarka unter die Linsen rühren, salzen.","Mit 150 g Reis und Koriander servieren."]),
+   ]},
+   {d:"Mittwoch",m:[
+     D("Hüttenkäse mit Tomate, Mango & Chili","🥭","5 Min",["Schnell","Eiweiß"],"Cremig-fruchtig mit einer Spur Schärfe.",
+      [["200 g","Hüttenkäse"],["1","Tomate"],["½","Mango"],["1 Prise","Chili"]],
+      ["200 g Hüttenkäse in eine Schale geben.","1 Tomate und ½ Mango würfeln, mit 1 Prise Chili toppen."]),
+     D("Vegetarisches Korma mit Cashew & Reis","🥥","35 Min",["Vegetarisch","Indisch"],"Mildes, cremiges Curry mit Cashewpaste, mit Reis.",
+      [["400 g","Gemüse"],["50 g","Cashew"],["200 g","Joghurt"],["100 ml","Kokosmilch"],["1","Zwiebel"],["1 TL","Garam Masala"],["½ TL","Kurkuma"],["2 EL","Öl"],["150 g","Reis (roh)"]],
+      ["50 g Cashew 15 Min einweichen, mit etwas Wasser zu Paste pürieren.","1 Zwiebel in 2 EL Öl anbraten, 1 TL Garam Masala und ½ TL Kurkuma zugeben.","400 g Gemüse mitbraten, dann Cashewpaste, 200 g Joghurt und 100 ml Kokosmilch einrühren, 10 Min köcheln (nicht kochen).","Mit 150 g Reis servieren."]),
+   ]},
+   {d:"Donnerstag",m:[
+     D("Reis-Bowl mit Spinat, Ei & Erdnusssauce","🥬","10 Min",["Schnell","Bowl"],"Schnelle Bowl mit deiner Erdnusssauce.",
+      [["1 Portion","Reis"],["1 Hand","Spinat"],["1","Ei"],["2 EL","Erdnuss-Limetten-Sauce"]],
+      ["1 Handvoll Spinat kurz garen, 1 Ei wachsweich kochen.","Auf 1 Portion Reis anrichten, 2 EL Erdnuss-Limetten-Sauce darüber."]),
+     D("Gado-Gado-Bowl mit Erdnusssauce","🥗","25 Min",["Vegetarisch","Bowl","Asiatisch"],"Indonesischer Gemüsesalat – räumt Tofu, Kartoffel und Ei auf.",
+      [["300 g","Tofu"],["2","Kartoffeln gekocht"],["2","Eier hartgekocht"],["150 g","Bohnen"],["½","Gurke"],["4 EL","Erdnusssauce"]],
+      ["300 g Tofu in Scheiben in Öl goldbraun braten (je 3 Min).","2 Kartoffeln kochen und schneiden, 2 Eier hart kochen, 150 g Bohnen blanchieren.","Tofu, Kartoffeln, Eier, Bohnen und ½ Gurke anrichten.","4 EL warme Erdnusssauce üppig darübergeben."]),
+   ]},
+   {d:"Freitag",m:[
+     D("Gurken-Limetten-Salat mit Erdnüssen","🥒","10 Min",["Schnell","Asiatisch"],"Frisch und knackig als leichter Mittagssnack.",
+      [["1","Gurke"],["1","Limette"],["1 TL","Sojasauce"],["1 TL","Zucker"],["2 EL","Erdnüsse"]],
+      ["1 Gurke in Scheiben mit Saft 1 Limette, 1 TL Sojasauce und 1 TL Zucker marinieren.","Mit 2 EL Erdnüssen toppen."]),
+     D("Fischcurry (Lachs) mit Kokosmilch & Reis","🐟","25 Min",["Fisch","Indisch"],"Einmal die Woche Fisch, in mildem Kokoscurry mit Reis.",
+      [["2","Lachsfilets"],["1 Dose","Kokosmilch"],["1 EL","Currypaste"],["1","Tomate"],["½","Limette"],["150 g","Reis (roh)"]],
+      ["1 EL Currypaste in 1 EL Öl anbraten, 1 Dose Kokosmilch und 1 gewürfelte Tomate zugeben.","Aufkochen, dann 2 Lachsfilets einlegen und 8 Min sanft ziehen lassen.","Mit ½ Limette abschmecken.","Mit 150 g Reis und Koriander servieren."]),
+   ]}
+  ]}
+];
+
+/* flatten */
+const ALL=[];
+SAUCES.forEach(s=>{s._origin="Saucen";s._id=ALL.length;ALL.push(s);});
+TOFU.forEach(t=>{t._origin="Tofu";t._id=ALL.length;ALL.push(t);});
+WEEKS.forEach((w,wi)=>w.days.forEach(day=>day.m.forEach(dish=>{dish.tint=w.tint;dish.fg=w.fg;dish._origin="Woche "+(wi+1);dish._id=ALL.length;ALL.push(dish);})));
+
+const CATS=[
+ {label:"Leicht & schnell",f:it=>it.tags.includes("Schnell")},
+ {label:"Tofu",f:it=>it.tags.includes("Tofu")},
+ {label:"Mediterran",f:it=>it.tags.includes("Mediterran")},
+ {label:"Asiatisch",f:it=>it.tags.includes("Asiatisch")},
+ {label:"Persisch",f:it=>it.tags.includes("Persisch")},
+ {label:"Indisch",f:it=>it.tags.includes("Indisch")},
+ {label:"Bowls",f:it=>it.tags.includes("Bowl")},
+ {label:"Fisch & Fleisch",f:it=>it.tags.includes("Fisch")||it.tags.includes("Fleisch")},
+ {label:"Saucen",f:it=>it.tags.includes("Sauce")}
+];
+
+const screen=document.getElementById('screen');
+const overlay=document.getElementById('overlay');
+const opager=document.getElementById('opager');
+const odots=document.getElementById('odots');
+const checked=new Set();
+let state={view:'wochen',week:null,cat:0,persons:2,curItem:null};
+
+// Bio empfohlen (stärker pestizidbelastet oder bio erschwinglich & deutlich besser):
+const BIO=["Tomate","Gurke","Paprika","Spinat","Beere","Basilikum","Salbei","Petersilie","Minze","Koriander","Salat","Rucola","Aubergine","Bohnen","Trauben","Apfel","Pfirsich","Kartoffel","Haferflocken","Buchweizen","Linsen","Kichererbsen","Tofu","Edamame","Eier","Hähnchen","Lachs","Pilze"];
+function tierOf(name){return BIO.some(k=>name.includes(k))?'bio':'ok';}
+
+// Einkauf nach Supermarkt-Bereich sortieren
+const SHOPCATS=["Obst & Gemüse","Kühlregal & Molkerei","Fleisch & Fisch","Tiefkühl","Vorrat & Trockenes","Öle, Saucen & Asia","Gewürze","Brot & Backwaren"];
+function shopCatOf(n){const has=(...a)=>a.some(k=>n.includes(k));
+  if(n.includes("(TK)")||has("Tiefkühl"))return 3;
+  if(has("Garam","Kurkuma","Kreuzkümmel","Safran","Paprikapulver"))return 6;
+  if(has("Erdnussmus","Tahin","Kokosmilch","Currypaste","Gochujang","Miso","Sojasauce","Fischsauce","Reisessig","Sesam"))return 5;
+  if(has("Vollkornbrot","Fladenbrot"))return 7;
+  if(has("Hähnchen","Lachs","Hackfleisch"))return 2;
+  if(has("Reis","Basmati","Haferflocken","Linsen","Buchweizen","Couscous","Udon","Spaghetti","Mehl","Kichererbsen","Tomatenmark","Thunfisch","Cashew","Walnuss","Erdnüsse","Röstzwiebeln","Mandel","Nüsse"))return 4;
+  if(has("Eier","Joghurt","Skyr","Quark","Hüttenkäse","Feta","Mozzarella","Burrata","Käse","Tofu","Butter","Milch"))return 1;
+  if(has("Tomate","Gurke","Paprika","Spinat","Avocado","Zwiebel","Kartoffel","Karotte","Brokkoli","Pak Choi","Blumenkohl","Aubergine","Mango","Limette","Zitrone","Beere","Granatapfel","Pilze","Frühlingszwiebel","Salat","Basilikum","Salbei","Petersilie","Minze","Koriander","Knoblauch","Ingwer","Bohnen","Trauben","Apfel","Pfirsich","Edamame"))return 0;
+  return 4;}
+
+// Marken-Datensatz: kommt aus dem Google Sheet (falls SHEET_CSV_URL gesetzt), sonst aus diesem Fallback.
+const BIOK=["Tomate","Paprika","Gurke","Spinat","Beere","Basilikum","Salbei","Petersilie","Minze","Koriander","Salat","Rucola","Aubergine","Trauben","Apfel","Pfirsich","Pilze","Bohnen"];
+const COLS=["gruppe","stufe","produkt","laden","suchwort","hinweis","quelle"];
+const FB=[
+  ["⚠️ Bei Rewe aufpassen","Meiden","Rewe Beste Wahl Chili Mix","Rewe","","22 Pestizide – Spitzenreiter","foodwatch 2026"],
+  ["⚠️ Bei Rewe aufpassen","Meiden","Rewe Paprika edelsüß; ja! Basmati","Rewe","","nicht zugelassene Pestizide","foodwatch 2026"],
+  ["⚠️ Bei Rewe aufpassen","Meiden","Rewe Bio Olivenöl; Rewe Bio Erdnussbutter Creamy","Rewe","","mangelhaft/MOAH","Öko-Test/StiWa"],
+  ["⚠️ Bei Rewe aufpassen","Info","Rewe-Bio bei Grundprodukten ok – Gewürze/Chili/Paprika dort meiden.","","","",""],
+  ["Gewürze","Info","Bei Gewürzen ist fast nur Bio „sehr gut“. Kurkuma immer Bio.","","","","Öko-Test/foodwatch 2026"],
+  ["Gewürze","Grün","Bio-Gewürze (dmBio · enerBIO · Alnatura)","dm · Rossmann · Alnatura","Garam;Kreuzkümmel;Paprikapulver;Safran;Currypulver;Chili;Pfeffer","Bio kaufen","foodwatch 2026"],
+  ["Gewürze","Grün","Kurkuma nur Bio","dm · Rossmann · Alnatura","Kurkuma","stark mineralölbelastet","Öko-Test"],
+  ["Gewürze","Grün","Sonnentor · Lebensbaum (Bio-Spezialisten)","Bioladen · dm","","gut sortiert","gängige Wahl"],
+  ["Gewürze","Meiden","Konv. Chili/Paprika/Kreuzkümmel/Curry (auch Fuchs/Ostmann/Wagner)","","","mehrfach pestizidbelastet","foodwatch/Öko-Test"],
+  ["Olivenöl","Grün","Gut Bio Natives Olivenöl extra","Aldi","Olivenöl","sehr gut/günstig","Öko-Test 05/2026"],
+  ["Olivenöl","Grün","Rapunzel Olivenöl nativ extra","dm · Alnatura","","sehr gut","Öko-Test 05/2026"],
+  ["Olivenöl","Meiden","Alnatura Olivenöl; Rewe Bio Olivenöl","Alnatura · Rewe","","befriedigend/mangelhaft","Öko-Test 05/2026"],
+  ["Öle & Saucen","Grün","Bio Planète Rapsöl","dm · Alnatura","Rapsöl;neutrales Öl;Sonnenblumenöl","kalt gepresst","gängige Wahl"],
+  ["Öle & Saucen","Grün","Kadoya geröstetes Sesamöl","Asia · Edeka","Sesamöl","sparsam dosieren","gängige Wahl"],
+  ["Öle & Saucen","Grün","Kikkoman Sojasauce (natürlich gebraut)","Rewe · Edeka · Asia","Sojasauce","natürlich gebraut","gängige Wahl"],
+  ["Öle & Saucen","Grün","Red Boat oder Squid Brand","Asia","Fischsauce","ohne Zusatzstoffe","gängige Wahl"],
+  ["Öle & Saucen","Grün","Mae Ploy oder Maesri","Asia · Supermarkt","Currypaste","authentisch/wenig Zusätze","gängige Wahl"],
+  ["Öle & Saucen","Grün","Sempio oder CJ Gochujang","Asia","Gochujang","gängig","gängige Wahl"],
+  ["Öle & Saucen","Grün","Hikari Miso oder Arche (Bio)","Bioladen · Asia","Miso","gängig","gängige Wahl"],
+  ["Öle & Saucen","Grün","Mizkan Reisessig","Edeka · Asia","Reisessig","gängig","gängige Wahl"],
+  ["Öle & Saucen","Grün","Regionaler Imkerhonig oder dmBio Honig","Imker · dm","Honig","regional/EU bevorzugen","gängige Wahl"],
+  ["Öle & Saucen","Grün","dmBio Ahornsirup","dm","Ahornsirup","gängig","gängige Wahl"],
+  ["Basmati-Reis","Info","Basmati = wenig Arsen. Reis waschen + in viel Wasser kochen + abgießen.","","","",""],
+  ["Basmati-Reis","Grün","Golden Sun Bio Basmati","Lidl","Basmati;Reis","Testsieger","Öko-Test 10/2023"],
+  ["Basmati-Reis","Grün","Tilda Pure Basmati; Alnatura Parboiled; Davert Arborio","Rewe · Edeka · Alnatura · dm","","Alternativen","Öko-Test"],
+  ["Basmati-Reis","Meiden","Naturreis täglich; ja! Basmati (Rewe)","Rewe","","Arsen/Pestizide","Öko-Test/foodwatch"],
+  ["Haferflocken","Grün","Bio-Haferflocken (dmBio · Alnatura · GutBio · enerBIO)","dm · Alnatura · Aldi · Rossmann","Haferflocken","jede Bio war sauber","Öko-Test 10/2024"],
+  ["Haferflocken","Meiden","Schapfenmühle Zart; Aldi Golden Bridge","","","Glyphosat (konventionell)","Öko-Test 10/2024"],
+  ["Erdnussmus","Grün","dmBio Erdnusscreme Crunchy","dm","Erdnussmus","Testsieger/günstig","StiWa 09/2023"],
+  ["Erdnussmus","Info","Reines Mus: Sorte mit 100 % Erdnüssen.","","","",""],
+  ["Erdnussmus","Meiden","Rewe Bio Erdnussbutter Creamy","Rewe","","Mineralöl/MOAH","StiWa 09/2023"],
+  ["Kokosmilch","Grün","dmBio · enerBIO · Morgenland Kokosmilch","dm · Rossmann · Alnatura","Kokosmilch","nur „Kokos + Wasser“","Öko-Test 02/2020"],
+  ["Kokosmilch","Meiden","Konv. mit CMC/Polysorbat/Carrageen (z. B. Edeka)","Edeka","","Zusatzstoffe","Öko-Test 02/2020"],
+  ["Tahin / Sesammus","Grün","Rapunzel Tahin; Bio Company; Suntat","dm · Alnatura · Edeka","Tahin","alle „sehr gut“","StiWa 2021"],
+  ["Tomatenmark","Grün","Aldi/Rewe/Netto-Eigenmarke; Edeka Bio; Eden","Aldi · Rewe · Edeka","Tomatenmark","Tendenz 2021","Öko-Test 08/2021"],
+  ["Tomatenmark","Meiden","Cirio; dm Bio · Alnatura · Ener Bio","dm · Alnatura","","Schimmelpilzgifte","Öko-Test 08/2021"],
+  ["Kühlregal & Molkerei","Grün","Taifun Tofu Natur (Bio)","dm · Rewe · Alnatura","Tofu","Bio (Soja-Anbau)","gängige Wahl"],
+  ["Fleisch & Fisch","Grün","followfish Wildlachs oder ASC-Lachs","Rewe · Edeka · Aldi","Lachs","Wild oder Bio/ASC","gängige Wahl"],
+  ["Vorrat & Trockenes","Grün","dmBio oder Alnatura Berglinsen","dm · Alnatura","Linsen;Berglinsen","Bio + gut waschen","gängige Wahl"],
+  ["Vorrat & Trockenes","Grün","De Cecco","Supermarkt","Spaghetti;Pasta","Bronze-gezogen","gängige Wahl"],
+  ["Vorrat & Trockenes","Grün","followfish (MSC) oder fish4ever","Rewe · Edeka · dm","Thunfisch","nachhaltig (MSC/Bio)","gängige Wahl"],
+  ["Nüsse & Nussmus","Info","Ganze Kerne meist sauber; Muse anfälliger. KoRo nicht unabhängig getestet + Rückrufe – dmBio als getestete Erdnuss-Alternative.","","","","StiWa 2024"],
+  ["Hummus","Info","Selbst machen – am saubersten (Rezept in der App).","","","",""]
+];
+const FALLBACK_ROWS=FB.map(a=>{const o={};COLS.forEach((c,k)=>o[c]=a[k]||'');return o;});
+let GUIDE=[],MATCH=[],LIVE=false;
+function buildFromRows(rows){
+  GUIDE=[];MATCH=[];const order=[],map={};
+  const mainOf=h=>{const m=/^(.*?)\s*(\(.*\))?$/.exec(h||'');return ((m&&m[1])?m[1]:(h||'')).trim();};
+  rows.forEach(r=>{const g=(r.gruppe||'').trim();if(!g)return;
+    if(!map[g]){map[g]={name:g,note:'',buy:[],cat:[],avoid:[]};order.push(g);}
+    const G=map[g],st=(r.stufe||'').trim().toLowerCase();
+    const kw=(r.suchwort||'').split(';')[0].trim();
+    if(st==='info'){G.note=G.note?G.note+' '+r.produkt:r.produkt;return;}
+    if(st==='meiden'){G.avoid.push(r.hinweis?`${r.produkt} — ${r.hinweis}`:r.produkt);return;}
+    if(st==='gelb'){const main=mainOf(r.hinweis);
+      G.cat.push({label:kw,main,store:r.laden});
+      if(r.suchwort)r.suchwort.split(';').map(s=>s.trim()).filter(Boolean).forEach(k=>MATCH.push({kw:k,cls:'yellow',rec:main+(r.laden?` · ${r.laden}`:'')}));
+      return;}
+    G.buy.push([r.hinweis?`${r.produkt} – ${r.hinweis}`:r.produkt,r.laden,r.quelle]);
+    if(r.suchwort){const rec=r.produkt+(r.laden&&!r.laden.includes('·')?` · ${r.laden}`:'');
+      r.suchwort.split(';').map(s=>s.trim()).filter(Boolean).forEach(k=>MATCH.push({kw:k,cls:'pick',rec}));}
+  });
+  GUIDE=order.map(k=>map[k]);
+}
+function recOf(n){
+  let best=null;
+  for(const m of MATCH){if(n.includes(m.kw)){
+    if(!best||m.kw.length>best.kw.length||(m.kw.length===best.kw.length&&m.cls==='pick'&&best.cls!=='pick'))best=m;}}
+  return best?{cls:best.cls,rec:best.rec}:{cls:'none',rec:''};
+}
+// Google Sheet als Live-Quelle: hier die „Im Web veröffentlichen“-CSV-URL eintragen.
+const SHEET_CSV_URL="";
+function parseCSV(t){const rows=[];let f='',row=[],q=false;t=t.replace(/\r/g,'');
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else{if(c==='"')q=true;else if(c===',') {row.push(f);f='';} else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';}else f+=c;}}
+  if(f.length||row.length){row.push(f);rows.push(row);}return rows;}
+async function loadGuide(){
+  if(!SHEET_CSV_URL)return;
+  try{const res=await fetch(SHEET_CSV_URL+(SHEET_CSV_URL.includes('?')?'&':'?')+'_='+Date.now());
+    if(!res.ok)throw 0;const rows=parseCSV(await res.text());if(rows.length<2)throw 0;
+    const head=rows[0].map(x=>x.trim().toLowerCase());const ix=k=>head.indexOf(k);
+    const ci={};COLS.forEach(c=>ci[c]=ix(c));
+    const objs=rows.slice(1).filter(r=>r.length>1).map(r=>{const o={};COLS.forEach(c=>o[c]=ci[c]>=0?(r[ci[c]]||'').trim():'');return o;});
+    if(objs.length){buildFromRows(objs);LIVE=true;render();}
+  }catch(e){/* Fallback bleibt aktiv */}
+}
+
+// Portionen / Mengen skalieren (Basis = 2 Personen)
+function half(r){const w=Math.floor(r+1e-9);return (r-w>=0.5)?(w===0?'½':w+'½'):String(w);}
+function fmtAmt(v,unit){
+  if(unit===''||/St(ü|ue)ck|Dose|Packung|Pkg|Glas|Becher|Bund|Beutel|Filet|Laib|Briefchen|P(ä|ae)ckchen|Schale|W(ü|ue)rfel|Block|Bl(ö|oe)cke|Knolle|Zehe|Tube|Sack|Stange|Kopf/i.test(unit)){return String(Math.max(1,Math.round(v)));}
+  if(/^(EL|TL)$/i.test(unit))return half(Math.round(v*2)/2);
+  if(/kg|^l$|Liter/i.test(unit))return (Math.round(v*10)/10).toString().replace('.',',');
+  return String(v>=200?Math.round(v/10)*10:Math.round(v/5)*5);
+}
+function scaleQty(t,f){
+  if(f===1||t==null)return t;
+  if(/Vorrat|n\.\s?B\.|^je |\/| nach |etwas/i.test(t))return t;
+  const m=t.match(/^(~|ca\.\s?)?\s*([0-9]+(?:[.,][0-9]+)?|[½¼¾⅓⅔])(?:\s*[–-]\s*([0-9]+(?:[.,][0-9]+)?|[½¼¾⅓⅔]))?\s*(.*)$/);
+  if(!m)return t;
+  const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+  const num=x=>x in FR?FR[x]:parseFloat(x.replace(',','.'));
+  const unit=(m[4]||'').trim();
+  let a=num(m[2])*f, b=m[3]!=null?num(m[3])*f:null;
+  let out=(m[1]||'')+(b!=null?fmtAmt(a,unit)+'–'+fmtAmt(b,unit):fmtAmt(a,unit));
+  return unit?out+' '+unit:out;
+}
+function persSel(){return `<div class="pers"><span class="perslab">Personen</span><div class="perswrap">${[2,4,6].map(n=>`<button class="${state.persons===n?'on':''}" onclick="setPersons(${n})">${n}</button>`).join('')}</div></div>`;}
+
+function art(item){
+  if(item.photo){return `<img class="ph-img" src="bilder/${item.photo}.jpg" alt="${item.name}" onerror="this.parentElement.classList.remove('has-img');this.outerHTML='${item.emoji}'">`;}
+  return item.emoji;
+}
+function tagPills(tags,time){let h=`<span class="tag time">${time}</span>`;(tags||[]).filter(t=>t!=='Sauce').slice(0,2).forEach(t=>h+=`<span class="tag">${t}</span>`);return h;}
+function seg(){return `<div class="seg">
+  <div class="brandbar"><span class="wordmark">Mise<span class="dot">.</span></span><span class="brandsub">Unser Kochbuch</span></div>
+  <div class="segwrap">
+  <button onclick="setView('wochen')" class="${state.view==='wochen'?'on':''}">Wochen</button>
+  <button onclick="setView('kategorien')" class="${state.view==='kategorien'?'on':''}">Kategorien</button>
+  <button onclick="setView('marken')" class="${state.view==='marken'?'on':''}">Marken</button></div></div>`;}
+
+function render(){
+  if(state.view==='marken'){renderSpick();return;}
+  if(state.view==='kategorien'){renderCats();return;}
+  if(state.week===null){renderWeekList();}else{renderWeek(state.week);}
+}
+function renderWeekList(){
+  let h=seg()+`<div class="kicker">4-Wochen-Zyklus · Köln</div><h1 class="title display">Was kochen wir?</h1>
+   <p class="sub">Vier Wochen, jede mit eigener Note. Zwei Gerichte pro Tag, Mo–Fr. Tippe eine Woche an.</p><div class="wlist">`;
+  WEEKS.forEach((w,i)=>{h+=`<div class="wtile" style="animation-delay:${i*50}ms" onclick="openWeek(${i})">
+    <div class="wart" style="background:${w.tint};color:${w.fg}">${w.emoji}</div>
+    <div><h3 class="display">Woche ${i+1}</h3><p>${w.theme} · 10 Gerichte</p></div></div>`;});
+  h+=`</div>`;screen.innerHTML=h;screen.scrollTop=0;
+}
+function renderWeek(i){
+  const w=WEEKS[i];
+  let h=seg()+`<div class="topnav"><div class="chev" onclick="backToWeeks()">←</div></div>
+   <div class="kicker">Woche ${i+1}</div><h1 class="title display">${w.theme}</h1>
+   <div class="shop"><div class="label">Wocheneinkauf</div><div class="note">Sortiert wie im Supermarkt · Mengen für ${state.persons} Personen · antippen zum Abhaken</div>
+   ${persSel()}
+   <div class="legend"><span>Grün markiert = empfohlenes Produkt · sonst freie Wahl</span></div>`;
+  const f=state.persons/2;
+  const groups={};
+  w.shop.forEach((s,si)=>{const ci=shopCatOf(s[0]);(groups[ci]=groups[ci]||[]).push([s,si]);});
+  SHOPCATS.forEach((cat,ci)=>{ if(!groups[ci])return;
+    h+=`<div class="shopcat">${cat}</div>`;
+    groups[ci].forEach(([s,si])=>{const k=i+'|'+si;const done=checked.has(k)?' done':'';const r=recOf(s[0]);
+      const rec=r.cls==='none'?'':`<span class="recwrap"><span class="rec ${r.cls}">${r.rec}</span></span>`;
+      h+=`<div class="sli${done}" onclick="toggleShop(this,'${k}')"><span class="box">✓</span><div class="nmwrap"><span class="nm">${s[0]}</span>${rec}</div><span class="qty">${scaleQty(s[1],f)}</span></div>`;});
+  });
+  h+=`</div>`;
+  w.days.forEach(day=>{
+    h+=`<div class="dayblock"><div class="dayname display">${day.d}</div>`;
+    day.m.forEach((dish,mi)=>{h+=`<div class="drow" onclick="openItem(${dish._id})">
+      <div class="ds" style="background:${w.tint};color:${w.fg}">${dish.emoji}</div>
+      <div class="info"><div class="mtype">${mi===0?'Leicht':'Warm'}</div><h4>${dish.name}</h4>
+      <div class="tagrow">${tagPills(dish.tags,dish.time)}</div></div></div>`;});
+    h+=`</div>`;
+  });
+  screen.innerHTML=h;screen.scrollTop=0;
+}
+function renderCats(){
+  let h=seg()+`<div class="kicker">Nach Typ</div><h1 class="title display">Kategorien</h1>
+   <p class="sub">Finde Gerichte ohne die Woche zu kennen.</p><div class="chips">`;
+  CATS.forEach((c,i)=>h+=`<div class="chip-b ${state.cat===i?'on':''}" onclick="setCat(${i})">${c.label}</div>`);
+  h+=`</div>`;
+  const items=ALL.filter(CATS[state.cat].f);
+  items.forEach(it=>{h+=`<div class="drow" onclick="openItem(${it._id})">
+    <div class="ds${it.photo?' has-img':''}" style="background:${it.tint};color:${it.fg}">${art(it)}</div>
+    <div class="info"><div class="mtype">${it._origin}</div><h4>${it.name}</h4>
+    <div class="tagrow">${tagPills(it.tags,it.time)}</div></div></div>`;});
+  screen.innerHTML=h;screen.scrollTop=0;
+}
+
+// GUIDE & PICKMAP werden aus dem Datensatz erzeugt (buildFromRows).
+function gstore(s){return `<span class="gstore-tag">${s}</span>`;}
+function gcard(p){
+  let h=`<div class="guide-card"><h3>${p.name}</h3>`;
+  if(p.note)h+=`<div class="gnote">${p.note}</div>`;
+  (p.buy||[]).forEach(b=>h+=`<div class="grow gbuy"><span class="ic">✓</span><span><b>${b[0]}</b>${b[1]?gstore(b[1]):''}${b[2]?`<span class="gsrc">${b[2]}</span>`:''}</span></div>`);
+  if(p.cat&&p.cat.length){const bk={},ord=[];
+    p.cat.forEach(c=>{const key=c.main+'|'+c.store;if(!bk[key]){bk[key]={main:c.main,store:c.store,items:[]};ord.push(key);}if(c.label)bk[key].items.push(c.label);});
+    ord.forEach(key=>{const b=bk[key];const items=b.items.join(', ');
+      h+=`<div class="grow gcat"><span class="ic">●</span><span>${items?`<b>${items}</b> — `:''}${b.main}${b.store?gstore(b.store):''}</span></div>`;});}
+  (p.avoid||[]).forEach(a=>h+=`<div class="grow gavoid"><span class="ic">✕</span><span>${a}</span></div>`);
+  return h+`</div>`;
+}
+function warnCard(p){
+  let h=`<div class="warnbox"><h3>${p.name}</h3>`;
+  (p.avoid||[]).forEach(a=>h+=`<div class="grow gavoid"><span class="ic">✕</span><span>${a}</span></div>`);
+  if(p.note)h+=`<div class="gnote">${p.note}</div>`;
+  return h+`</div>`;
+}
+function renderSpick(){
+  let h=seg()+`<div class="kicker">Beste Produkte · eure Läden</div><h1 class="title display">Marken-Spickzettel</h1>
+   <p class="sub">Wo das Bio-Siegel allein nicht reicht — konkrete Produkte (<b style="color:#3E6B4E">✓ grün</b>), Kategorie-Tipps (<b style="color:#C79A2E">● gelb</b>) und Warnungen (<b style="color:#B5552F">✕</b>).</p>`;
+  GUIDE.forEach(p=>{h+=p.name.indexOf('⚠️')===0?warnCard(p):gcard(p);});
+  h+=`<p class="sub" style="font-size:12px;margin-top:16px">Quelle: Öko-Test, Stiftung Warentest, foodwatch · tagesaktuell prüfen.${LIVE?' · live aus Google Sheet ✓':''}</p>`;
+  screen.innerHTML=h;screen.scrollTop=0;
+}
+window.setView=v=>{state.view=v;if(v==='wochen')state.week=null;render();};
+window.openWeek=i=>{state.week=i;render();};
+window.backToWeeks=()=>{state.week=null;render();};
+window.setCat=i=>{state.cat=i;render();};
+window.openItem=id=>openRecipe(ALL[id]);
+window.toggleShop=(el,k)=>{if(checked.has(k)){checked.delete(k);el.classList.remove('done');}else{checked.add(k);el.classList.add('done');}};
+window.setPersons=n=>{state.persons=n;render();if(overlay.classList.contains('open')&&state.curItem)openRecipe(state.curItem);};
+
+function openRecipe(item){
+  state.curItem=item;
+  const f=state.persons/2;
+  const tint=item.tint||'#EDE6DA',fg=item.fg||'#6A5A3A';
+  const pages=[];
+  pages.push(`<div class="page cover">
+    <div class="cover-art${item.photo?' has-img':''}" style="background:${tint};color:${fg}">${art(item)}</div>
+    <h2 class="display">${item.name}</h2>
+    <div class="pills"><span class="pill">⏱ <b>${item.time}</b></span><span class="pill">🍽 <b>${state.persons} Portionen</b></span></div>
+    <p class="lede">${item.lede}</p>
+    ${persSel()}
+    <div class="hint">→ weiterswipen für Zutaten &amp; Zubereitung</div></div>`);
+  if(item.ing){let l=item.ing.map(x=>`<li><span class="q">${scaleQty(x[0],f)}</span><span>${x[1]}</span></li>`).join('');
+    pages.push(`<div class="page"><div class="olabel">Zutaten · ${state.persons} Portionen</div><ul class="ing">${l}</ul></div>`);}
+  if(item.steps){let s=item.steps.map(x=>`<li><p>${x}</p></li>`).join('');
+    let extra=(f!==1?`<div class="keep" style="background:#FBF4EC;color:#7A5230">Mengen in den Schritten = Grundmenge (2 Pers.). Genau skalierte Mengen siehe „Zutaten".</div>`:'');
+    extra+=item.tip?`<div class="tip"><div class="th">Tipp</div><p>${item.tip}</p></div>`:'';
+    extra+=item.keep?`<div class="keep">Hält im Kühlschrank: <b>${item.keep}</b></div>`:'';
+    pages.push(`<div class="page"><div class="olabel">Zubereitung</div><ol class="steps">${s}</ol>${extra}</div>`);}
+  opager.innerHTML=pages.join('');
+  odots.innerHTML='';
+  for(let i=0;i<pages.length;i++){const d=document.createElement('span');d.className='pdot'+(i===0?' on':'');odots.appendChild(d);}
+  opager.scrollLeft=0;overlay.classList.add('open');
+}
+document.getElementById('oback').onclick=()=>overlay.classList.remove('open');
+opager.addEventListener('scroll',()=>{const i=Math.round(opager.scrollLeft/opager.clientWidth);
+  [...odots.children].forEach((d,n)=>d.classList.toggle('on',n===i));},{passive:true});
+
+buildFromRows(FALLBACK_ROWS);
+render();
+loadGuide();
+</script>
+</body>
+</html>
