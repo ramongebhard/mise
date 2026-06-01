@@ -79,6 +79,7 @@
   .sbadge.yellow{background:#FBEECF;color:#8A6A1C;white-space:normal;max-width:62%;}
   .gcat .ic{color:#C79A2E;}
   .gsrc{font-size:10px;color:#B6AFA4;margin-left:7px;white-space:nowrap;}
+  .reclink{display:inline-block;margin-top:14px;font-size:13px;color:var(--accent);text-decoration:none;font-weight:600;border:1px solid var(--accent);padding:7px 14px;border-radius:999px;}
   .pers{display:flex;align-items:center;gap:10px;margin:2px 0 12px;}
   .perslab{font-size:12px;color:var(--ink-soft);}
   .perswrap{display:inline-flex;background:var(--soft);border-radius:11px;padding:3px;gap:2px;}
@@ -159,7 +160,7 @@
   </div>
 </div>
 <script>
-const D=(name,emoji,time,tags,lede,ing,steps)=>({name,emoji,time,tags,lede,ing,steps});
+const D=(name,emoji,time,tags,lede,ing,steps,tip,keep)=>({name,emoji,time,tags,lede,ing,steps,tip,keep});
 
 const SAUCES=[
  {name:"Erdnuss-Limetten-Sauce",emoji:"🥜",tint:"#EADBC7",fg:"#7A5230",photo:1,time:"10 Min",portions:"2–3 Port.",tags:["Sauce"],
@@ -237,54 +238,107 @@ const TOFU=[
   tip:"Mirin nicht da? 3 EL Reiswein + 1 TL extra Zucker.",keep:"2–3 Tage"}
 ];
 
+const SNACKS=[
+ {name:"Schoko-Erdnuss-Powerball",emoji:"🍫",tint:"#EADBC7",fg:"#7A5230",time:"15 Min + 20 Min kalt",portions:"ca. 16 Stück",tags:["Snack","No-Bake","Eiweiß"],
+  lede:"Der Klassiker: schokoladig, nussig, hält von selbst zusammen.",
+  ing:[["200 g","Medjool-Datteln, entsteint"],["100 g","zarte Haferflocken"],["4 EL","Erdnussmus (natur, gut gerührt)"],["3 EL","Kakao, ungesüßt"],["1 Prise","Salz"],["50 g","dunkle Schokotropfen"],["1 EL","Ahornsirup (nur bei Bedarf)"]],
+  steps:["Die Datteln in den Mixer geben und einige Minuten laufen lassen, bis sie zu einer dichten, klebrigen Paste verklumpen. Sind sie sehr trocken, vorher 10 Min in warmem Wasser einweichen und gut abtropfen.","Haferflocken, Erdnussmus, Kakao und Salz zugeben und mixen, bis die Masse feucht-krümelig ist und sich am Rand ballt.","Drucktest: Eine kleine Portion fest in der Hand zusammendrücken. Hält sie die Form, ist die Masse fertig. Zerfällt sie, 1 EL Erdnussmus oder Ahornsirup einarbeiten. Klebt sie ölig überall, mit 1 bis 2 EL Hafer ausgleichen.","Schokotropfen kurz unterheben, nicht weiter mixen. Die Masse 20 Min kalt stellen, dann mit leicht feuchten Händen zu etwa 16 Kugeln rollen."],
+  tip:"Der Drucktest entscheidet alles. Datteln und Erdnussmus sind der Kleber, der Hafer die Struktur. Ohne Backen hält die Kugel nur, wenn diese Balance stimmt.",keep:"1 Woche im Kühlschrank, 3 Monate im Tiefkühler"},
+ {name:"Cashew-Vanille-Kokos-Bliss-Ball",emoji:"🥥",tint:"#EFEAD9",fg:"#8A7A3A",time:"15 Min + 20 Min kalt",portions:"ca. 14 Stück",tags:["Snack","No-Bake","Vegan"],
+  lede:"Hell und cremig, mit Vanille und Kokos.",
+  ing:[["150 g","Cashewkerne"],["150 g","Medjool-Datteln, entsteint"],["30 g","Kokosraspeln (plus extra zum Wälzen)"],["1 TL","Vanilleextrakt"],["1 Prise","Salz"]],
+  steps:["Die Cashews zuerst allein im Mixer fein mahlen, bis ein grobes Mehl entsteht. Noch keine feuchten Zutaten dazugeben.","Datteln, Kokosraspeln, Vanille und Salz zufügen und mixen, bis die Masse klebrig wird und sich ballt.","Drucktest machen, dann zu etwa 14 Kugeln rollen und in zusätzlichen Kokosraspeln wälzen. Mindestens 20 Min kalt stellen, damit sie fest werden."],
+  tip:"Cashews immer zuerst allein mahlen. Kommen die feuchten Datteln zu früh dazu, werden die Nüsse nie richtig fein und die Kugel bleibt grob.",keep:"1 Woche im Kühlschrank, 3 Monate im Tiefkühler"},
+ {name:"Brownie-Haselnuss-Powerball",emoji:"🍪",tint:"#E3D2C2",fg:"#6E4A2E",time:"20 Min + 20 Min kalt",portions:"ca. 16 Stück",tags:["Snack","No-Bake","Vegan"],
+  lede:"Schmeckt wie ein Brownie, ganz ohne Ofen.",
+  ing:[["150 g","Haselnüsse"],["200 g","Medjool-Datteln, entsteint"],["3 EL","Kakao, ungesüßt"],["1 TL","Vanilleextrakt"],["1 Prise","Salz"]],
+  steps:["Die Haselnüsse in einer trockenen Pfanne bei mittlerer Hitze rösten, bis sie duften und die Haut aufplatzt, etwa 5 Min. Kurz abkühlen, in einem Tuch aneinanderreiben, um lose Häutchen zu entfernen.","Nüsse grob mahlen, ruhig etwas Biss lassen. Datteln, Kakao, Vanille und Salz zugeben und mixen, bis die Masse dunkel, klebrig und glänzend ist.","Zu etwa 16 Kugeln rollen und kalt stellen. Geschmack und Biss erinnern an einen Brownie-Rand."],
+  tip:"Nüsse vor dem Mixen rösten. Das holt das tiefe, fast schokoladige Aroma heraus, dieselbe Logik wie beim gerösteten Hafer im Riegel.",keep:"1 Woche im Kühlschrank, 3 Monate im Tiefkühler"},
+ {name:"Zitrone-Kokos-Powerball",emoji:"🍋",tint:"#EEE8C9",fg:"#8A7A1E",time:"15 Min + 20 Min kalt",portions:"ca. 14 Stück",tags:["Snack","No-Bake","Vegan"],
+  lede:"Frisch und sommerlich, mit echter Zitrone.",
+  ing:[["150 g","Mandeln (oder Cashew)"],["150 g","Medjool-Datteln, entsteint"],["50 g","Kokosraspeln (plus extra zum Wälzen)"],["1","Bio-Zitrone (nur Abrieb)"],["1 EL","Zitronensaft (nur bei Bedarf)"],["1 Prise","Salz"]],
+  steps:["Mandeln zuerst allein zu grobem Mehl mahlen.","Datteln, Kokos, den Abrieb der ganzen Zitrone und Salz zugeben und mixen, bis es klebt. Erst wenn die Masse zu trocken zum Rollen ist, tropfenweise Zitronensaft ergänzen.","Zu etwa 14 Kugeln rollen, in Kokosraspeln wälzen, kalt stellen."],
+  tip:"Der Abrieb trägt das Aroma, nicht der Saft. Die ätherischen Öle sitzen in der Schale. Saft sparsam, sonst wird die Masse zu nass zum Rollen.",keep:"1 Woche im Kühlschrank, 3 Monate im Tiefkühler"},
+ {name:"Pistazie-Kardamom-Powerball",emoji:"🌰",tint:"#DEE7CE",fg:"#5A7032",time:"15 Min + 20 Min kalt",portions:"ca. 14 Stück",tags:["Snack","No-Bake","Persisch"],
+  lede:"Orientalisch, mit Pistazie und einer Spur Kardamom.",
+  ing:[["120 g","Pistazien, ungesalzen (plus extra gehackt)"],["180 g","Medjool-Datteln, entsteint"],["50 g","zarte Haferflocken"],["½ TL","Kardamom, frisch gemahlen"],["1 Prise","Salz"],["1 TL","Rosenwasser (optional)"]],
+  steps:["Für den Kardamom die grünen Kapseln aufdrücken, die schwarzen Samen herauslösen und im Mörser fein zerreiben. Das ist deutlich aromatischer als fertiges Pulver.","Pistazien zuerst allein mahlen. Datteln, Hafer, Kardamom und Salz zugeben und mixen, bis es klebt. Rosenwasser, falls verwendet, nur tropfenweise.","Zu etwa 14 Kugeln rollen und in gehackten Pistazien wälzen, kalt stellen."],
+  tip:"Kardamom frisch aus der Kapsel mahlen. Das ist ein völlig anderer, lebendiger Duft als die fertig gemahlene Variante, die schnell ihre Öle verliert.",keep:"1 Woche im Kühlschrank, 3 Monate im Tiefkühler"},
+ {name:"Hafer-Mandel-Riegel mit Reissirup",emoji:"🍯",tint:"#ECD9B8",fg:"#8A6420",time:"30 Min + 2 h kalt",portions:"12 Riegel",tags:["Snack","Riegel"],
+  lede:"Der chewy Klassiker, der wirklich zusammenhält.",
+  ing:[["200 g","kernige Haferflocken"],["80 g","Mandeln, gehackt"],["100 g","Reissirup"],["40 g","Honig"],["40 g","Butter (oder Kokosöl)"],["1 Prise","Salz"],["1 TL","Vanilleextrakt"],["50 g","dunkle Schokotropfen (optional)"]],
+  steps:["Hafer und Mandeln auf einem Blech verteilen und bei 175 °C 8 bis 10 Min rösten, bis sie goldgelb sind und nussig duften, einmal wenden.","Reissirup, Honig, Butter und Salz in einem kleinen Topf aufkochen und 2 Min sprudelnd köcheln, dann vom Herd ziehen und die Vanille einrühren.","Den heißen Sirup über die warmen Haferflocken gießen und gründlich vermengen, bis wirklich jede Flocke benetzt ist. Trockene Stellen sind später die Sollbruchstellen.","Die Masse in eine mit Backpapier ausgelegte Form (ca. 20 cm) füllen und mit dem Boden eines Glases eine Minute lang sehr fest pressen. Je fester, desto besser hält der Riegel.","Kurz anziehen lassen, dann die Schokotropfen aufstreuen und leicht eindrücken. Mindestens 2 h kühl stellen, mit scharfem Messer in Riegel schneiden."],
+  tip:"Reissirup statt nur Honig ist der Trick. Er enthält weniger Wasser und ist zähflüssiger, dadurch wird der Riegel fest und chewy statt krümelig. Festes Pressen ist der zweite, oft unterschätzte Faktor.",keep:"im Kühlschrank 1 bis 2 Wochen, dort fester; bei Raumtemperatur weicher"},
+ {name:"Tahin-Schoko-Sesam-Riegel",emoji:"🟫",tint:"#E5D9C0",fg:"#6E5A2E",time:"30 Min + 2 h kalt",portions:"12 Riegel",tags:["Snack","Riegel"],
+  lede:"Erwachsen und nussig, Tahin bindet und würzt zugleich.",
+  ing:[["200 g","kernige Haferflocken"],["3 EL","Sesam"],["100 g","Tahin"],["80 g","Reissirup (oder Honig)"],["1 Prise","Salz"],["60 g","dunkle Schokolade, geschmolzen"]],
+  steps:["Hafer und Sesam auf einem Blech bei 175 °C 8 bis 10 Min rösten, bis der Sesam duftet und leicht Farbe nimmt.","Tahin, Reissirup und Salz in einem Topf nur leicht erwärmen und glatt rühren, bis die Mischung fließt. Nicht kochen, sonst wird das Tahin bitter.","Über die gerösteten Flocken geben, alles benetzen und in die mit Backpapier ausgelegte Form sehr fest pressen. Kühl stellen, bis der Riegel fest ist.","Die geschmolzene Schokolade darüberziehen und nochmals kalt stellen, dann schneiden."],
+  tip:"Tahin trägt hier Bindung und Geschmack zugleich. Leicht erwärmt wird es flüssig und umhüllt jede Flocke wie ein Nussmus.",keep:"im Kühlschrank 1 bis 2 Wochen"},
+ {name:"Cranberry-Kürbiskern-Riegel",emoji:"🎃",tint:"#E8D6C6",fg:"#9A4530",time:"30 Min + 2 h kalt",portions:"12 Riegel",tags:["Snack","Riegel"],
+  lede:"Fruchtig-herb, mit Biss von Kürbiskernen.",
+  ing:[["200 g","kernige Haferflocken"],["60 g","Kürbiskerne"],["60 g","getrocknete Cranberries"],["100 g","Reissirup"],["40 g","Honig"],["40 g","Butter"],["1 Prise","Salz"]],
+  steps:["Hafer und Kürbiskerne bei 175 °C 8 bis 10 Min rösten, bis die Kerne leicht aufspringen.","Reissirup, Honig, Butter und Salz aufkochen und 2 Min köcheln lassen.","Den heißen Sirup über die Flocken geben und benetzen, dann erst die Cranberries unterheben.","Sehr fest in die Form pressen, mindestens 2 h kühl stellen, dann in Riegel schneiden."],
+  tip:"Cranberries erst nach dem heißen Sirup unterheben. Kochen sie mit, werden sie zäh und hart. Trockenfrüchte vertragen die Hitze nicht.",keep:"im Kühlschrank 1 bis 2 Wochen"}
+];
+
 const WEEKS=[
- {theme:"Mediterran & frisch",emoji:"🍅",tint:"#E9D5C4",fg:"#8A4B33",
-  shop:[["Tomaten","~1,5 kg"],["Eier","10 Stück"],["Burrata/Mozzarella","3 Stück"],["Feta","2 Päckchen"],["Hüttenkäse","1 Becher"],["Skyr","500 g"],["Avocado","2"],["Gurke","2"],["Paprika","4"],["Basilikum & Salbei","je 1 Bund"],["Zitrone","3"],["Berglinsen","2 Dosen"],["Tomatenmark","1 Tube"],["Buchweizenmehl","1 Packung"],["Beeren & Nüsse","1 Schale / 1 Pkg"],["Haferflocken","1 Packung"],["Kichererbsen","3 Dosen"],["Spaghetti","1 Packung"],["Couscous","1 Packung"],["kleine Kartoffeln","500 g"],["Lachs","2 Filets"],["Vollkornbrot","1 Laib"]],
+ {theme:"Mediterran & orientalisch",emoji:"🍅",tint:"#E9D5C4",fg:"#8A4B33",
+  shop:[["Tomaten","~1,5 kg"],["Eier","10 Stück"],["Burrata/Mozzarella","3 Stück"],["Feta","2 Päckchen"],["Hüttenkäse","1 Becher"],["Skyr","500 g"],["Avocado","2"],["Gurke","2"],["Paprika","4"],["Aubergine","1"],["Basilikum & Salbei","je 1 Bund"],["Zitrone","3"],["Berglinsen","2 Dosen"],["Tomatenmark","1 Tube"],["Buchweizenmehl","1 Packung"],["Beeren & Nüsse","1 Schale / 1 Pkg"],["Haferflocken","1 Packung"],["Kichererbsen","3 Dosen"],["Spaghetti","1 Packung"],["Tahin","1 Glas"],["Natron","1 Päckchen"],["kleine Kartoffeln","500 g"],["Lachs","2 Filets"],["Vollkornbrot","1 Laib"],["Fladenbrot","2 Stück"]],
   days:[
    {d:"Montag",m:[
      D("Hüttenkäse-Bowl mit Tomate & Gurke","🥣","5 Min",["Schnell","Eiweiß","Mediterran"],"Cremiger Hüttenkäse als Eiweiß-Anker mit frischem Gemüse.",
       [["200 g","Hüttenkäse"],["1","Tomate"],["½","Gurke"],["1 EL","Olivenöl"],["1 TL","Za'atar"]],
-      ["200 g Hüttenkäse in eine Schale geben.","1 Tomate und ½ Gurke würfeln, daraufgeben.","Mit 1 EL Olivenöl, 1 TL Za'atar und Salz abschmecken."]),
+      ["200 g Hüttenkäse in eine Schale geben und leicht salzen.","1 Tomate und ½ Gurke in feine Würfel schneiden. Die Tomate kurz salzen und das austretende Wasser abgießen, dann bleibt die Bowl nicht wässrig.","Gemüse auf den Hüttenkäse geben und mit 1 EL Olivenöl und 1 TL Za'atar abschmecken."],
+      "Za'atar kurz zwischen den Fingern zerreiben, bevor es darüberkommt. Das weckt das Aroma von Thymian und Sumach."),
      D("Cremige Berglinsen mit Burrata","🫘","25 Min",["Vegetarisch","Eiweiß","Mediterran"],"Linsen für Eiweiß und Kohlenhydrate, Burrata für Cremigkeit, dazu Brot und Rucola.",
       [["200 g","Berglinsen gekocht"],["1","Zwiebel"],["2","Knoblauchzehen"],["2 EL","Tomatenmark"],["3 EL","Sahne"],["1 TL","Kreuzkümmel"],["1","Burrata"],["1 Bund","Koriander"],["1 Hand","Rucola"],["—","Vollkornbrot"]],
-      ["1 Zwiebel und 2 Knoblauchzehen fein hacken, in 1 EL Öl glasig braten.","2 EL Tomatenmark zugeben und 1 Min mitrösten.","200 g Berglinsen, 100 ml Wasser, 3 EL Sahne und 1 TL Kreuzkümmel einrühren, 5 Min köcheln, salzen.","Mit 1 Burrata und Koriander toppen, dazu Rucola und Vollkornbrot."]),
+      ["1 Zwiebel und 2 Knoblauchzehen fein würfeln und in 1 EL Öl bei mittlerer Hitze glasig und weich dünsten, ohne dass sie Farbe nehmen.","2 EL Tomatenmark zugeben und 1 bis 2 Min mitrösten, bis es dunkler wird und der rohe Geschmack verschwindet. Das ist die Geschmacksbasis.","200 g gekochte Berglinsen, 100 ml Wasser, 3 EL Sahne und 1 TL Kreuzkümmel einrühren und offen 5 Min köcheln, bis es sämig bindet. Kräftig salzen.","In eine Schale geben, die Burrata in die Mitte setzen und mit der Gabel leicht öffnen. Mit Koriander, Rucola und Vollkornbrot servieren."],
+      "Das Tomatenmark anrösten ist der Schritt, den viele auslassen. Es nimmt die Säure und bringt eine tiefe, fast fleischige Süße."),
    ]},
    {d:"Dienstag",m:[
      D("Rührei mit Feta & Frühlingszwiebel","🍳","8 Min",["Schnell","Eiweiß"],"Schnelles Eiweiß-Frühstück, würzig durch Feta.",
       [["3","Eier"],["50 g","Feta"],["1","Frühlingszwiebel"],["1 TL","Butter"]],
-      ["3 Eier verquirlen und in 1 TL Butter bei milder Hitze sanft stocken lassen.","50 g Feta zerbröseln und 1 Frühlingszwiebel unterheben."]),
-     D("Carbonara mit roten Tomaten & Zwiebeln","🍝","20 Min",["Mediterran"],"Deine Version – cremig, mit Tomaten und Zwiebeln, dazu ein grüner Salat.",
+      ["3 Eier mit einer Prise Salz verquirlen. Die Butter in der Pfanne bei milder Hitze schmelzen, ohne dass sie bräunt.","Eier hineingeben und mit dem Spatel langsam und stetig rühren. Die Pfanne lieber zu früh als zu spät vom Herd ziehen, die Resthitze gart fertig.","50 g Feta zerbröseln und mit der Frühlingszwiebel unterheben, solange das Ei noch cremig glänzt."],
+      "Rührei gart auf dem Teller weiter. Wenn es in der Pfanne schon fest aussieht, ist es zu spät. Cremig bleibt es bei niedriger Hitze und frühem Abziehen."),
+     D("Carbonara mit roten Tomaten & Zwiebeln","🍝","20 Min",["Mediterran"],"Deine Version, cremig, mit Tomaten und Zwiebeln, dazu ein grüner Salat.",
       [["200 g","Spaghetti"],["80 g","Guanciale (optional)"],["2","Eigelb"],["1","Ei"],["50 g","Parmesan"],["1","Zwiebel"],["2","Tomaten"],["n. B.","Pfeffer"]],
-      ["200 g Spaghetti al dente kochen, etwas Nudelwasser aufheben.","80 g Guanciale (oder 1 EL Öl) mit 1 fein gehackten Zwiebel auslassen, 2 gewürfelte Tomaten kurz mitbraten.","2 Eigelb, 1 Ei und 50 g Parmesan mit viel Pfeffer verquirlen.","Heiße Nudeln vom Herd ziehen, Ei-Mix und 2–3 EL Nudelwasser cremig rühren, Tomaten-Zwiebel unterheben."]),
+      ["200 g Spaghetti in gut gesalzenem Wasser al dente kochen. Vorher eine Tasse Nudelwasser abschöpfen.","80 g Guanciale in Würfeln (oder 1 EL Öl) bei mittlerer Hitze langsam auslassen, bis es knusprig ist. 1 fein gewürfelte Zwiebel und 2 gewürfelte Tomaten kurz mitbraten, dann die Pfanne vom Herd nehmen.","2 Eigelb, 1 Ei und 50 g fein geriebenen Parmesan mit reichlich frischem Pfeffer glatt verrühren.","Die heißen, abgetropften Nudeln in die Pfanne geben und schwenken. Erst dann, weg vom Herd, den Ei-Parmesan-Mix unterrühren und löffelweise heißes Nudelwasser zugeben, bis eine glänzende, cremige Sauce entsteht."],
+      "Die Sauce darf nie kochen, sonst gerinnt das Ei zu Rührei. Pfanne vom Herd, heißes Nudelwasser und Restwärme machen die Creme. Das ist der ganze Trick."),
    ]},
    {d:"Mittwoch",m:[
-     D("Buchweizen-Galette mit Tomate, Mozzarella & Salbei","🫓","15 Min",["Vegetarisch","Mediterran"],"Knusprige Galette, mediterran gefüllt – Ei und Käse als Eiweiß.",
+     D("Buchweizen-Galette mit Tomate, Mozzarella & Salbei","🫓","15 Min",["Vegetarisch","Mediterran"],"Knusprige Galette, mediterran gefüllt, Ei und Käse als Eiweiß.",
       [["50 g","Buchweizenmehl"],["1","Ei"],["100 ml","Wasser"],["1","Tomate"],["½","Mozzarella"],["einige","Salbeiblätter"]],
-      ["50 g Buchweizenmehl, 1 Ei, 100 ml Wasser und Salz glatt verrühren, dünn ausbacken.","1 Tomate, ½ Mozzarella und Salbei daraufgeben, schmelzen lassen, klappen."]),
-     D("Ofen-Paprika & Kichererbsen mit Feta & Couscous","🌶️","30 Min",["Vegetarisch","Eiweiß","Mediterran"],"Geröstet, mit Feta und Couscous zum vollwertigen Teller.",
-      [["2","Paprika"],["1 Dose","Kichererbsen"],["2 EL","Olivenöl"],["1 TL","Kreuzkümmel"],["1 TL","Paprikapulver"],["150 g","Couscous"],["½","Zitrone"],["100 g","Feta"]],
-      ["2 Paprika in Streifen und 1 abgespülte Dose Kichererbsen mit 2 EL Öl, 1 TL Kreuzkümmel und 1 TL Paprikapulver mischen.","Bei 200 °C 25 Min rösten.","150 g Couscous mit kochendem Wasser quellen lassen.","Gemüse über Couscous, mit ½ Zitrone und 100 g Feta servieren."]),
+      ["50 g Buchweizenmehl, 1 Ei, 100 ml Wasser und eine Prise Salz glatt verrühren. Der Teig sollte dünnflüssig sein wie Sahne, wenn möglich 15 Min ruhen lassen.","In einer beschichteten Pfanne mit wenig Fett bei mittlerer Hitze dünn ausbacken, bis die Unterseite goldbraun und die Oberfläche trocken ist.","Tomatenscheiben, zerzupften Mozzarella und Salbei auf eine Hälfte legen, kurz mit Deckel schmelzen lassen, dann zuklappen."],
+      "Den Teig ruhen lassen, wenn die Zeit reicht. Das Buchweizenmehl quillt, dann reißt die Galette beim Wenden nicht."),
+     D("Hummus mit Ofen-Aubergine & Fladenbrot","🍆","40 Min",["Vegetarisch","Eiweiß","Persisch"],"Selbstgemachter Hummus, rund und cremig statt scharf, mit gerösteter Aubergine als Mezze-Teller.",
+      [["1 Dose","Kichererbsen"],["½ TL","Natron"],["3–4 EL","Tahin"],["1","Knoblauchzehe"],["½","Zitrone (Saft)"],["1 TL","Kreuzkümmel"],["2–3 EL","Eiswasser"],["1","Aubergine"],["3 EL","Olivenöl"],["2","Fladenbrote"]],
+      ["Aubergine in 2 cm Würfel schneiden, mit 1 EL Öl und etwas Kreuzkümmel mischen und bei 200 °C 25 Min rösten, bis sie goldbraun und am Rand knusprig ist.","Kichererbsen abgießen, mit ½ TL Natron und frischem Wasser bedecken und 15 Min köcheln. Das alkalische Wasser löst die Schalen und macht die Kichererbse cremig weich. Anschließend in einem Sieb gründlich abspülen.","Knoblauch fein reiben oder mit dem Saft der ½ Zitrone und einer Prise Salz pürieren. 10 Min stehen lassen, dann durch ein feines Sieb gießen und nur den parfümierten Saft behalten.","Tahin mit dem Knoblauch-Zitronen-Saft kräftig verrühren, bis die Masse hell und dick wird und kurz fest zieht.","Die noch warmen Kichererbsen, Kreuzkümmel und 2–3 EL Eiswasser zugeben und mehrere Minuten cremig pürieren, ruhig länger als man denkt.","Mit Salz abschmecken, in eine flache Schale streichen, Aubergine darauf, großzügig mit Olivenöl beträufeln. Mit Fladenbrot und einem Tomaten-Gurken-Salat servieren."],
+      "Knoblauch erst in Zitronensaft mellowen und dann absieben. Die Säure bremst das Enzym Alliinase, das die scharfen Schwefelnoten erst bildet. So wird der Hummus rund statt aggressiv.","3 bis 4 Tage im Kühlschrank"),
    ]},
    {d:"Donnerstag",m:[
      D("Skyr mit Beeren, Nüssen & Haferflocken","🫐","5 Min",["Schnell","Eiweiß"],"Proteinreich, ohne Brot.",
       [["250 g","Skyr"],["1 Hand","Beeren"],["1 EL","Nüsse"],["2 EL","Haferflocken"],["1 TL","Honig"]],
-      ["250 g Skyr in eine Schale geben.","Mit 1 Handvoll Beeren, 1 EL Nüssen, 2 EL Haferflocken und 1 TL Honig toppen."]),
+      ["Nüsse und Haferflocken kurz in einer trockenen Pfanne anrösten, bis sie duften, dann abkühlen lassen.","250 g Skyr in eine Schale geben und mit Beeren, den gerösteten Nüssen und Haferflocken sowie 1 TL Honig toppen."],
+      "Hafer und Nüsse trocken anrösten gibt der schnellsten Schale den größten Geschmacksgewinn. Zwei Minuten Aufwand, deutlich mehr Aroma."),
      D("Shakshuka mit Feta & Brot","🥚","20 Min",["Vegetarisch","Eiweiß","Mediterran"],"Eier in würziger Tomaten-Paprika-Sauce, Brot als Kohlenhydrat.",
       [["1","Zwiebel"],["1","Paprika"],["2","Knoblauchzehen"],["1 Dose","Tomaten"],["1 TL","Kreuzkümmel"],["1 TL","Paprikapulver"],["4","Eier"],["80 g","Feta"],["—","Vollkornbrot"]],
-      ["1 Zwiebel und 1 Paprika in Öl 5 Min anbraten, 2 Knoblauchzehen und je 1 TL Kreuzkümmel & Paprikapulver zugeben.","1 Dose Tomaten zugeben und 10 Min einkochen, salzen.","4 Mulden formen, je 1 Ei hineingeben, mit Deckel 5–6 Min stocken.","Mit 80 g Feta und Vollkornbrot servieren."]),
+      ["1 Zwiebel und 1 Paprika in Streifen in Öl 5 bis 7 Min anbraten, bis sie weich sind und Farbe nehmen. 2 gehackte Knoblauchzehen sowie je 1 TL Kreuzkümmel und Paprikapulver zugeben und kurz mitrösten, bis es duftet.","1 Dose Tomaten zugeben und offen 10 bis 15 Min einkochen, bis die Sauce dick ist und der Löffel eine Spur zieht. Salzen, eine Prise Zucker nimmt die Säure.","Mit dem Löffel 4 Mulden formen und in jede ein Ei schlagen. Deckel auf die Pfanne, bei milder Hitze 5 bis 6 Min stocken, bis das Eiweiß fest und das Eigelb noch weich ist.","80 g Feta darüberbröseln, mit Vollkornbrot servieren."],
+      "Die Tomatensauce wirklich dick einkochen, bevor die Eier hineinkommen. Eine wässrige Basis ist der häufigste Shakshuka-Fehler."),
    ]},
    {d:"Freitag",m:[
      D("Griech. Joghurt mit Gurke & Kichererbsen","🥒","5 Min",["Schnell","Eiweiß"],"Leicht und cremig, mit pflanzlichem Protein.",
       [["250 g","griech. Joghurt"],["½","Gurke"],["½ Dose","Kichererbsen"],["1 EL","Olivenöl"]],
-      ["250 g Joghurt in eine Schale geben.","½ Gurke würfeln, mit ½ Dose Kichererbsen und 1 EL Olivenöl unterheben, salzen."]),
+      ["½ Gurke würfeln, leicht salzen und kurz ziehen lassen, dann das Wasser abgießen.","250 g Joghurt in eine Schale geben, Gurke und ½ Dose abgespülte Kichererbsen unterheben, mit 1 EL Olivenöl und Salz abschmecken."],
+      "Gurke vorsalzen und entwässern hält den Joghurt dick statt wässrig."),
      D("Ofenlachs mit Zitrone, Linsen & Röstkartoffeln","🐟","30 Min",["Fisch","Eiweiß","Mediterran"],"Eiweiß, Kohlenhydrate, Gemüse und gutes Fett auf einem Teller.",
       [["2","Lachsfilets"],["400 g","kleine Kartoffeln"],["½","Zitrone"],["2 EL","Olivenöl"],["200 g","Linsen gekocht"],["1 TL","Senf"],["1","Brokkoli"]],
-      ["400 g kleine Kartoffeln halbieren, mit 1 EL Öl und Salz bei 200 °C 25 Min rösten.","Nach 12 Min 2 Lachsfilets mit ½ Zitrone und Öl dazulegen, 13–15 Min mitbacken.","200 g Linsen mit 1 TL Senf, 1 EL Öl und etwas Zitrone warm anmachen.","Mit gedämpftem Brokkoli servieren."]),
+      ["400 g kleine Kartoffeln halbieren, mit 1 EL Öl und Salz mischen und bei 200 °C 25 Min rösten. Mit der Schnittfläche nach unten legen, das gibt die beste Kruste.","Nach etwa 12 Min die 2 Lachsfilets dazulegen, mit Salz und etwas Öl. 13 bis 15 Min mitbacken, bis der Lachs außen fest ist und innen noch glasig glänzt.","200 g gekochte Linsen mit 1 TL Senf, 1 EL Öl und etwas Zitronensaft warm anmachen und kräftig würzen.","Mit gedämpftem Brokkoli anrichten, den Lachs mit einem Spritzer Zitrone servieren."],
+      "Lachs ist gar, wenn er innen noch leicht glasig ist. Durchgegart wird er trocken."),
    ]}
   ]},
 
- {theme:"Ostasiatisch",emoji:"🥢",tint:"#DDE8DD",fg:"#3E6B4E",
-  shop:[["Reis","1 kg"],["Tofu","3 Blöcke"],["Eier","10 Stück"],["Edamame (TK)","1 Beutel"],["Frühlingszwiebel","1 Bund"],["Brokkoli/Pak Choi","2"],["Spinat","200 g"],["Gurke","1"],["Limetten","3"],["Koriander","1 Bund"],["Karotten","3"],["Udon","2 Packungen"],["Kokosmilch","2 Dosen"],["Thunfisch","1 Dose"],["Miso","1 Becher"],["Sesam","1 Packung"],["rote/gelbe Currypaste","je 1 Glas"],["Gochujang","1 Glas"],["Lachs","2 Filets"]],
+ {theme:"Ostasiatisch & Curry",emoji:"🥢",tint:"#DDE8DD",fg:"#3E6B4E",
+  shop:[["Reis","1 kg"],["Tofu","3 Blöcke"],["Eier","10 Stück"],["Edamame (TK)","1 Beutel"],["Frühlingszwiebel","1 Bund"],["Brokkoli/Pak Choi","2"],["Spinat","200 g"],["Gurke","1"],["Limetten","3"],["Koriander","1 Bund"],["Karotten","3"],["Udon","2 Packungen"],["Kokosmilch","2 Dosen"],["Thunfisch","1 Dose"],["Miso","1 Becher"],["Sesam","1 Packung"],["Joghurt","250 g"],["Cashew","50 g"],["Garam Masala / Kurkuma","Vorrat"],["Gochujang","1 Glas"],["Lachs","2 Filets"]],
   days:[
    {d:"Montag",m:[
      D("Edamame mit weichem Ei & Reis","🫛","10 Min",["Schnell","Eiweiß","Asiatisch","Bowl"],"Schnelle Protein-Bowl mit Soja-Sesam.",
@@ -306,9 +360,9 @@ const WEEKS=[
      D("Reisbällchen mit Thunfisch & Sesam","🍙","10 Min",["Schnell","Fisch","Asiatisch"],"Schnelle Onigiri-Art als Mittagssnack.",
       [["1 Portion","Reis"],["1 Dose","Thunfisch"],["1 TL","Sojasauce"],["1 TL","Sesam"]],
       ["1 Dose Thunfisch mit 1 TL Sojasauce mischen.","Mit 1 Portion warmem Reis zu Bällchen formen, in 1 TL Sesam wälzen."]),
-     D("Rotes Thai-Curry mit Tofu & Reis","🍛","25 Min",["Vegetarisch","Asiatisch"],"Cremig und scharf, in 25 Minuten fertig, mit Reis.",
-      [["2 EL","rote Currypaste"],["1 Dose","Kokosmilch"],["1 Block","Tofu"],["250 g","Gemüse"],["1 TL","Sojasauce"],["1 TL","Zucker"],["½","Limette"],["150 g","Reis (roh)"]],
-      ["2 EL Currypaste in 1 EL Öl 1 Min anbraten.","1 Dose Kokosmilch zugeben, aufkochen.","Gewürfelten Tofu und 250 g Gemüse 10 Min köcheln.","Mit 1 TL Sojasauce, 1 TL Zucker und ½ Limette abschmecken, zu 150 g Reis."]),
+     D("Vegetarisches Korma mit Cashew & Reis","🥥","35 Min",["Vegetarisch","Indisch"],"Mildes, cremiges Curry mit Cashewpaste, mit Reis.",
+      [["400 g","Gemüse"],["50 g","Cashew"],["200 g","Joghurt"],["100 ml","Kokosmilch"],["1","Zwiebel"],["1 TL","Garam Masala"],["½ TL","Kurkuma"],["2 EL","Öl"],["150 g","Reis (roh)"]],
+      ["50 g Cashew 15 Min einweichen, mit etwas Wasser zu Paste pürieren.","1 Zwiebel in 2 EL Öl anbraten, 1 TL Garam Masala und ½ TL Kurkuma zugeben.","400 g Gemüse mitbraten, dann Cashewpaste, 200 g Joghurt und 100 ml Kokosmilch einrühren, 10 Min köcheln (nicht kochen).","Mit 150 g Reis servieren."]),
    ]},
    {d:"Donnerstag",m:[
      D("Misosuppe mit Tofu & Reis","🍲","10 Min",["Schnell","Asiatisch"],"Wärmend und leicht, mit Reis sättigend.",
@@ -328,8 +382,8 @@ const WEEKS=[
    ]}
   ]},
 
- {theme:"Persisch & orientalisch",emoji:"🫓",tint:"#EBE0C6",fg:"#8A6A22",
-  shop:[["Basmatireis","1 kg"],["Eier","10 Stück"],["Kichererbsen","3 Dosen"],["Joghurt","1 kg"],["Skyr","250 g"],["Gurke","2"],["Tomaten","500 g"],["Petersilie & Minze","je 1 Bund"],["Koriander","1 Bund"],["Zitrone","3"],["Aubergine","1"],["Tahin","1 Glas"],["Paprika & Pilze","1 / 250 g"],["Frühlingszwiebel","1 Bund"],["Käse gerieben","1 Packung"],["Granatapfel & Walnuss","1 / 1 Pkg"],["Berglinsen","1 Packung"],["Röstzwiebeln","1 Packung"],["Hähnchen","400 g"],["Safran","1 Briefchen"],["Fladenbrot","4 Stück"]],
+ {theme:"Orientalisch & mediterran",emoji:"🫓",tint:"#EBE0C6",fg:"#8A6A22",
+  shop:[["Basmatireis","1 kg"],["Eier","10 Stück"],["Kichererbsen","3 Dosen"],["Joghurt","1 kg"],["Skyr","250 g"],["Gurke","2"],["Tomaten","500 g"],["Petersilie & Minze","je 1 Bund"],["Koriander","1 Bund"],["Zitrone","3"],["Paprika & Pilze","1 / 250 g"],["Couscous","1 Packung"],["Feta","1 Päckchen"],["Frühlingszwiebel","1 Bund"],["Käse gerieben","1 Packung"],["Granatapfel & Walnuss","1 / 1 Pkg"],["Berglinsen","1 Packung"],["Röstzwiebeln","1 Packung"],["Hähnchen","400 g"],["Safran","1 Briefchen"],["Fladenbrot","4 Stück"]],
   days:[
    {d:"Montag",m:[
      D("Mast-o-Khiar mit Kichererbsen","🥛","8 Min",["Schnell","Eiweiß","Persisch"],"Persischer Joghurt-Gurken-Dip, mit Kichererbsen sättigend.",
@@ -343,9 +397,9 @@ const WEEKS=[
      D("Persisches Tomaten-Ei (Omlet)","🍅","10 Min",["Schnell","Eiweiß","Persisch"],"Tomaten-Rührei mit Kurkuma.",
       [["2","Tomaten"],["1","Zwiebel"],["½ TL","Kurkuma"],["3","Eier"]],
       ["1 Zwiebel und 2 Tomaten in Öl anbraten, ½ TL Kurkuma zugeben.","3 Eier verquirlen, einrühren und stocken lassen."]),
-     D("Hummus mit Ofen-Aubergine & Fladenbrot","🍆","30 Min",["Vegetarisch","Eiweiß","Persisch"],"Selbstgemachter Hummus mit gerösteter Aubergine als Mezze-Teller.",
-      [["1 Dose","Kichererbsen"],["2 EL","Tahin"],["1","Knoblauchzehe"],["½","Zitrone"],["3 EL","Olivenöl"],["1","Aubergine"],["1 TL","Kreuzkümmel"],["2","Fladenbrote"]],
-      ["1 Aubergine würfeln, mit 1 EL Öl und 1 TL Kreuzkümmel bei 200 °C 25 Min rösten.","1 Dose Kichererbsen, 2 EL Tahin, 1 Knoblauchzehe, ½ Zitrone, 2 EL Öl und 3 EL Eiswasser glatt pürieren.","Hummus auf den Teller, Aubergine darauf.","Mit Fladenbrot und einem Tomaten-Gurken-Salat servieren."]),
+     D("Ofen-Paprika & Kichererbsen mit Feta & Couscous","🌶️","30 Min",["Vegetarisch","Eiweiß","Mediterran"],"Geröstet, mit Feta und Couscous zum vollwertigen Teller.",
+      [["2","Paprika"],["1 Dose","Kichererbsen"],["2 EL","Olivenöl"],["1 TL","Kreuzkümmel"],["1 TL","Paprikapulver"],["150 g","Couscous"],["½","Zitrone"],["100 g","Feta"]],
+      ["2 Paprika in Streifen und 1 abgespülte Dose Kichererbsen mit 2 EL Öl, 1 TL Kreuzkümmel und 1 TL Paprikapulver mischen.","Bei 200 °C 25 Min rösten.","150 g Couscous mit kochendem Wasser quellen lassen.","Gemüse über Couscous, mit ½ Zitrone und 100 g Feta servieren."]),
    ]},
    {d:"Mittwoch",m:[
      D("Buchweizen-Galette mit Paprika & Pilzen","🫓","15 Min",["Vegetarisch"],"Herzhaft gefüllt, mit Käse überbacken.",
@@ -374,7 +428,7 @@ const WEEKS=[
   ]},
 
  {theme:"Indisch & südostasiatisch",emoji:"🍛",tint:"#E8D3C0",fg:"#8A4520",
-  shop:[["Reis","1 kg"],["Kartoffeln","2 kg (Sack)"],["Tofu","2 Blöcke"],["Eier","10 Stück"],["rote Linsen","500 g"],["Blumenkohl","1"],["Spinat","200 g"],["Koriander","1 Bund"],["Limetten","2"],["Gurke","2"],["Kokosmilch","2 Dosen"],["Joghurt","500 g"],["Cashew","100 g"],["Mango","1"],["Erdnussmus","Vorrat"],["Garam Masala / Kurkuma / Kreuzkümmel","Vorrat"],["Lachs","2 Filets"],["Erdnüsse","1 Packung"],["Kichererbsen","1 Dose"]],
+  shop:[["Reis","1 kg"],["Kartoffeln","2 kg (Sack)"],["Tofu","2 Blöcke"],["Eier","10 Stück"],["rote Linsen","500 g"],["Blumenkohl","1"],["Spinat","200 g"],["Koriander","1 Bund"],["Limetten","2"],["Gurke","2"],["Kokosmilch","2 Dosen"],["Joghurt","500 g"],["rote Currypaste","1 Glas"],["Mango","1"],["Erdnussmus","Vorrat"],["Garam Masala / Kurkuma / Kreuzkümmel","Vorrat"],["Lachs","2 Filets"],["Erdnüsse","1 Packung"],["Kichererbsen","1 Dose"]],
   days:[
    {d:"Montag",m:[
      D("Joghurt mit Kreuzkümmel, Gurke & Kichererbsen","🥛","8 Min",["Schnell","Eiweiß","Indisch"],"Raita-Art mit geröstetem Kreuzkümmel.",
@@ -396,9 +450,9 @@ const WEEKS=[
      D("Hüttenkäse mit Tomate, Mango & Chili","🥭","5 Min",["Schnell","Eiweiß"],"Cremig-fruchtig mit einer Spur Schärfe.",
       [["200 g","Hüttenkäse"],["1","Tomate"],["½","Mango"],["1 Prise","Chili"]],
       ["200 g Hüttenkäse in eine Schale geben.","1 Tomate und ½ Mango würfeln, mit 1 Prise Chili toppen."]),
-     D("Vegetarisches Korma mit Cashew & Reis","🥥","35 Min",["Vegetarisch","Indisch"],"Mildes, cremiges Curry mit Cashewpaste, mit Reis.",
-      [["400 g","Gemüse"],["50 g","Cashew"],["200 g","Joghurt"],["100 ml","Kokosmilch"],["1","Zwiebel"],["1 TL","Garam Masala"],["½ TL","Kurkuma"],["2 EL","Öl"],["150 g","Reis (roh)"]],
-      ["50 g Cashew 15 Min einweichen, mit etwas Wasser zu Paste pürieren.","1 Zwiebel in 2 EL Öl anbraten, 1 TL Garam Masala und ½ TL Kurkuma zugeben.","400 g Gemüse mitbraten, dann Cashewpaste, 200 g Joghurt und 100 ml Kokosmilch einrühren, 10 Min köcheln (nicht kochen).","Mit 150 g Reis servieren."]),
+     D("Rotes Thai-Curry mit Tofu & Reis","🍛","25 Min",["Vegetarisch","Asiatisch"],"Cremig und scharf, in 25 Minuten fertig, mit Reis.",
+      [["2 EL","rote Currypaste"],["1 Dose","Kokosmilch"],["1 Block","Tofu"],["250 g","Gemüse"],["1 TL","Sojasauce"],["1 TL","Zucker"],["½","Limette"],["150 g","Reis (roh)"]],
+      ["2 EL Currypaste in 1 EL Öl 1 Min anbraten.","1 Dose Kokosmilch zugeben, aufkochen.","Gewürfelten Tofu und 250 g Gemüse 10 Min köcheln.","Mit 1 TL Sojasauce, 1 TL Zucker und ½ Limette abschmecken, zu 150 g Reis."]),
    ]},
    {d:"Donnerstag",m:[
      D("Reis-Bowl mit Spinat, Ei & Erdnusssauce","🥬","10 Min",["Schnell","Bowl"],"Schnelle Bowl mit deiner Erdnusssauce.",
@@ -423,6 +477,7 @@ const WEEKS=[
 const ALL=[];
 SAUCES.forEach(s=>{s._origin="Saucen";s._id=ALL.length;ALL.push(s);});
 TOFU.forEach(t=>{t._origin="Tofu";t._id=ALL.length;ALL.push(t);});
+SNACKS.forEach(s=>{s._origin="Snacks";s._id=ALL.length;ALL.push(s);});
 WEEKS.forEach((w,wi)=>w.days.forEach(day=>day.m.forEach(dish=>{dish.tint=w.tint;dish.fg=w.fg;dish._origin="Woche "+(wi+1);dish._id=ALL.length;ALL.push(dish);})));
 
 const CATS=[
@@ -434,6 +489,7 @@ const CATS=[
  {label:"Indisch",f:it=>it.tags.includes("Indisch")},
  {label:"Bowls",f:it=>it.tags.includes("Bowl")},
  {label:"Fisch & Fleisch",f:it=>it.tags.includes("Fisch")||it.tags.includes("Fleisch")},
+ {label:"Snacks",f:it=>it.tags.includes("Snack")},
  {label:"Saucen",f:it=>it.tags.includes("Sauce")}
 ];
 
@@ -693,6 +749,7 @@ function openRecipe(item){
     let extra=(f!==1?`<div class="keep" style="background:#FBF4EC;color:#7A5230">Mengen in den Schritten = Grundmenge (2 Pers.). Genau skalierte Mengen siehe „Zutaten".</div>`:'');
     extra+=item.tip?`<div class="tip"><div class="th">Tipp</div><p>${item.tip}</p></div>`:'';
     extra+=item.keep?`<div class="keep">Hält im Kühlschrank: <b>${item.keep}</b></div>`:'';
+    extra+=`<a class="reclink" href="https://www.google.com/search?q=${encodeURIComponent(item.name+' Rezept original')}" target="_blank" rel="noopener">🔎 Originalrezept &amp; Varianten suchen</a>`;
     pages.push(`<div class="page"><div class="olabel">Zubereitung</div><ol class="steps">${s}</ol>${extra}</div>`);}
   opager.innerHTML=pages.join('');
   odots.innerHTML='';
